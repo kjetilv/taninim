@@ -232,7 +232,7 @@ public final class DefaultYellin implements Yellin {
             : value.stream();
     }
 
-    private static final Json JSON = Json.instance(CachingJsonSessions.create(K128));
+    private static final Json JSON = Json.instance();
 
     private static final TemporalAmount REFRESH_INTERVAL = Duration.ofHours(1);
 
