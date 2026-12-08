@@ -1,6 +1,7 @@
 package taninim.yellin.server;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.FlogsHandler;
 import com.github.kjetilv.uplift.synchttp.HttpHandler;
 import com.github.kjetilv.uplift.synchttp.Servers;
@@ -26,21 +27,16 @@ final class YellinServer extends AbstractServer {
     @Override
     public void run() {
 
-        HttpHandler handler = new YellinHttpHandler(
-            DefaultYellin.create(
+        HttpHandler handler = new YellinHttpHandler(DefaultYellin.create(
                 s3Accessor(),
                 Time.UTC_CLOCK::instant,
                 Duration.ofDays(1),
                 Duration.ofHours(1),
-                new DefaultFbAuthenticator()
-            ));
+                new DefaultFbAuthenticator()));
 
         Servers.await("Yellin", parameters().port(), handler)
-
-            .onOK(closed ->
-                log.info("Yellin closed: {}", closed))
-            .onDenied(address ->
-                log.error("Could not bind to {}", address));
+                .onOK(closed -> log.info("Yellin closed: {}", closed))
+                .onDenied(address -> log.error("Could not bind to {}", address));
     }
 
     static {

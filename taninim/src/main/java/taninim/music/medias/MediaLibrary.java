@@ -1,6 +1,7 @@
 package taninim.music.medias;
 
 import module java.base;
+
 import taninim.music.aural.Chunk;
 
 public interface MediaLibrary {

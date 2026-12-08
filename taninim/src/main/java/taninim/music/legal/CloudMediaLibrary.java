@@ -1,13 +1,14 @@
 package taninim.music.legal;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.s3.S3Accessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import taninim.music.aural.Chunk;
 import taninim.music.medias.MediaLibrary;
-
-import static java.util.Objects.requireNonNull;
 
 public final class CloudMediaLibrary implements MediaLibrary {
 
@@ -33,28 +34,22 @@ public final class CloudMediaLibrary implements MediaLibrary {
     @Override
     public Optional<Long> fileSize(String file) {
         var update = infosWithPrefix(file);
-        return Optional.ofNullable(update.get(file))
-            .map(S3Accessor.RemoteInfo::size);
+        return Optional.ofNullable(update.get(file)).map(S3Accessor.RemoteInfo::size);
     }
 
     @Override
     public Optional<? extends InputStream> stream(String file) {
-        return infoWithPrefix(file)
-            .flatMap(info -> {
-                var lastCached = fileCache.get(file);
-                return needsUpdate(info, lastCached)
+        return infoWithPrefix(file).flatMap(info -> {
+            var lastCached = fileCache.get(file);
+            return needsUpdate(info, lastCached)
                     ? update(time.instant(), file, info, getLastValidTime(lastCached))
-                    : lastCached.optionalData()
-                        .map(ByteArrayInputStream::new);
-            });
+                    : lastCached.optionalData().map(ByteArrayInputStream::new);
+        });
     }
 
     @Override
     public Optional<? extends InputStream> stream(Chunk chunk, String file) {
-        return s3.stream(
-            file,
-            chunk == null ? null : chunk.range()
-        );
+        return s3.stream(file, chunk == null ? null : chunk.range());
     }
 
     @Override
@@ -74,26 +69,14 @@ public final class CloudMediaLibrary implements MediaLibrary {
     }
 
     private Optional<ByteArrayInputStream> update(
-        Instant currentTime,
-        String file,
-        S3Accessor.RemoteInfo info,
-        Instant lastValid
-    ) {
+            Instant currentTime, String file, S3Accessor.RemoteInfo info, Instant lastValid) {
         if (info.size() == 0) {
             log.debug("Empty file: {}", file);
             return Optional.empty();
         }
-        Supplier<Optional<byte[]>> optionalSupplier = () ->
-            s3.stream(file)
-                .map(inputStream ->
-                    bytes(info, inputStream));
-        return update(
-            fileCache,
-            file,
-            currentTime,
-            lastValid,
-            optionalSupplier
-        ).map(ByteArrayInputStream::new);
+        Supplier<Optional<byte[]>> optionalSupplier =
+                () -> s3.stream(file).map(inputStream -> bytes(info, inputStream));
+        return update(fileCache, file, currentTime, lastValid, optionalSupplier).map(ByteArrayInputStream::new);
     }
 
     private Optional<S3Accessor.RemoteInfo> infoWithPrefix(String file) {
@@ -103,14 +86,8 @@ public final class CloudMediaLibrary implements MediaLibrary {
     private Map<String, S3Accessor.RemoteInfo> infosWithPrefix(String file) {
         var prefix = file.substring(0, 1);
         var time = this.time.instant();
-        return update(
-            infos,
-            prefix,
-            time,
-            time.plus(TIMEOUT),
-            () ->
-                Optional.ofNullable(s3.remoteInfos(prefix))
-        ).orElseGet(Collections::emptyMap);
+        return update(infos, prefix, time, time.plus(TIMEOUT), () -> Optional.ofNullable(s3.remoteInfos(prefix)))
+                .orElseGet(Collections::emptyMap);
     }
 
     private static final Duration TIMEOUT = Duration.ofMinutes(5);
@@ -141,33 +118,21 @@ public final class CloudMediaLibrary implements MediaLibrary {
     }
 
     private static <T> Optional<T> update(
-        Map<? super String, Cached<T>> map,
-        String key,
-        Instant time,
-        Instant lastValidTime,
-        Supplier<Optional<T>> refresher
-    ) {
-        return Optional.ofNullable(
-                map.compute(
-                    key,
-                    (_, cached) ->
-                        Optional.ofNullable(cached)
-                            .filter(c ->
-                                !c.outdatedAt(lastValidTime))
-                            .or(() ->
-                                refresher.get()
-                                    .map(t ->
-                                        new Cached<>(time, t)))
-                            .orElse(null)
-                )
-            )
-            .map(Cached::data);
+            Map<? super String, Cached<T>> map,
+            String key,
+            Instant time,
+            Instant lastValidTime,
+            Supplier<Optional<T>> refresher) {
+        return Optional.ofNullable(map.compute(
+                        key,
+                        (_, cached) -> Optional.ofNullable(cached)
+                                .filter(c -> !c.outdatedAt(lastValidTime))
+                                .or(() -> refresher.get().map(t -> new Cached<>(time, t)))
+                                .orElse(null)))
+                .map(Cached::data);
     }
 
-    private record Cached<T>(
-        Instant time,
-        T data
-    ) {
+    private record Cached<T>(Instant time, T data) {
 
         private boolean outdatedAt(Instant lastValidTime) {
             return lastValidTime != null && time().isAfter(lastValidTime);

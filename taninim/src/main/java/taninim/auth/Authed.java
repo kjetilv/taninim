@@ -12,27 +12,17 @@ public sealed interface Authed<T> {
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     static <T> Authed<T> resolveOr(Optional<T> optional, Supplier<Authed<T>> elseGet) {
-        return optional
-            .map(Authed::authorized)
-            .orElseGet(() ->
-                elseGet == null
-                    ? empty()
-                    : elseGet.get()
-            );
+        return optional.map(Authed::authorized).orElseGet(() -> elseGet == null ? empty() : elseGet.get());
     }
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     static <T> Authed<T> require(Optional<T> optional) {
-        return optional
-            .map(Authed::authorized)
-            .orElseGet(Authed::unauthorized);
+        return optional.map(Authed::authorized).orElseGet(Authed::unauthorized);
     }
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     static <T> Authed<T> require(Optional<T> optional, Supplier<String> failure) {
-        return optional
-            .map(Authed::authorized)
-            .orElseGet(() -> unauthorized(failure.get()));
+        return optional.map(Authed::authorized).orElseGet(() -> unauthorized(failure.get()));
     }
 
     static <T> Authed<T> authorized(T value) {
@@ -124,9 +114,7 @@ public sealed interface Authed<T> {
         }
     }
 
-    record Empty<T>() implements Authed<T> {
-    }
+    record Empty<T>() implements Authed<T> {}
 
-    record Failed<T>(String reason) implements Authed<T> {
-    }
+    record Failed<T>(String reason) implements Authed<T> {}
 }

@@ -1,19 +1,18 @@
 package taninim.util;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.util.Virtuals;
+import java.lang.management.ManagementFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.lang.management.ManagementFactory;
 
 public final class Sys {
 
     private static final Logger log = LoggerFactory.getLogger(Sys.class);
 
-    public static final Instant START_INSTANT = Instant.ofEpochMilli(
-        ManagementFactory.getRuntimeMXBean().getStartTime()
-    );
+    public static final Instant START_INSTANT =
+            Instant.ofEpochMilli(ManagementFactory.getRuntimeMXBean().getStartTime());
 
     public static void atShutdown(Runnable action) {
         AT_SHUTDOWN.add(action);
@@ -31,8 +30,7 @@ public final class Sys {
         return Duration.between(START_INSTANT, Instant.ofEpochMilli(System.currentTimeMillis()));
     }
 
-    private Sys() {
-    }
+    private Sys() {}
 
     private static final List<Runnable> AT_SHUTDOWN = new CopyOnWriteArrayList<>();
 

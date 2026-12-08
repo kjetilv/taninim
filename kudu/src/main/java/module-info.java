@@ -2,7 +2,6 @@
 /// @jenesis.release 25
 module taninim.kudu {
     requires taninim.taninim;
-
     requires uplift.flogs;
     requires uplift.hash;
     requires uplift.kernel;
@@ -12,5 +11,6 @@ module taninim.kudu {
     exports taninim.kudu;
 
     //noinspection JavaModuleDefinition
-    opens taninim.kudu to org.graalvm.nativeimage.guest.staging;
+    opens taninim.kudu to
+            org.graalvm.nativeimage.guest.staging;
 }

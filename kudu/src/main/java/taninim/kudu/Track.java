@@ -1,11 +1,12 @@
 package taninim.kudu;
 
-import module java.base;
-import com.github.kjetilv.uplift.hash.Hash;
-
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static java.util.Objects.requireNonNull;
 import static taninim.util.ParseBits.tailString;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.hash.Hash;
 
 public record Track(Hash<K128> trackUUID, Format format) {
 
@@ -27,15 +28,13 @@ public record Track(Hash<K128> trackUUID, Format format) {
     }
 
     private static Optional<Format> format(String audioId) {
-        return tailString(audioId, K128.digestLength())
-            .map(Track::lc)
-            .flatMap(Track::toFormat);
+        return tailString(audioId, K128.digestLength()).map(Track::lc).flatMap(Track::toFormat);
     }
 
     private static Optional<Format> toFormat(String tail) {
         return Arrays.stream(Format.values())
-            .filter(format -> format.matches(tail))
-            .findFirst();
+                .filter(format -> format.matches(tail))
+                .findFirst();
     }
 
     private static String lc(String name) {

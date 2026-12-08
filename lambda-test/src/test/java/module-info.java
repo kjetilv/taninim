@@ -4,9 +4,7 @@
 /// @jenesis.bom pin-test.properties
 /// @jenesis.release 25
 module taninim.lambdatest.test {
-
     requires java.net.http;
-
     requires taninim.taninim;
     requires taninim.fb;
     requires taninim.kudu;
@@ -23,7 +21,6 @@ module taninim.lambdatest.test {
     requires uplift.synchttp;
     requires uplift.util;
     requires taninim.lambdatest;
-
     requires org.junit.jupiter;
     requires org.junit.jupiter.api;
     requires org.assertj.core;

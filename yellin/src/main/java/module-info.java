@@ -19,5 +19,6 @@ module taninim.yellin {
     exports taninim.yellin;
 
     //noinspection JavaModuleDefinition
-    opens taninim.yellin to org.graalvm.nativeimage.guest.staging;
+    opens taninim.yellin to
+            org.graalvm.nativeimage.guest.staging;
 }

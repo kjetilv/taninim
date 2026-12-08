@@ -1,6 +1,7 @@
 package taninim.music.medias;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.kernel.io.BinaryWritable;
 import com.github.kjetilv.uplift.kernel.io.BytesIO;
 import taninim.util.Maps;
@@ -16,8 +17,8 @@ public record UserAuths(List<UserAuth> auths) implements BinaryWritable {
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
-        return new UserAuths(IntStream.range(0, count).mapToObj(_ -> UserAuth.from(input))
-            .toList());
+        return new UserAuths(
+                IntStream.range(0, count).mapToObj(_ -> UserAuth.from(input)).toList());
     }
 
     public UserAuths() {
@@ -25,9 +26,7 @@ public record UserAuths(List<UserAuth> auths) implements BinaryWritable {
     }
 
     public UserAuths(List<UserAuth> auths) {
-        this.auths = auths == null || auths.isEmpty()
-            ? Collections.emptyList()
-            : auths;
+        this.auths = auths == null || auths.isEmpty() ? Collections.emptyList() : auths;
     }
 
     @Override
@@ -37,52 +36,40 @@ public record UserAuths(List<UserAuth> auths) implements BinaryWritable {
 
     public UserAuths without(UserAuth userAuth) {
         return new UserAuths(auths.stream()
-            .map(existing ->
-                existing.matches(userAuth) ? existing.without(userAuth) : existing)
-            .toList());
+                .map(existing -> existing.matches(userAuth) ? existing.without(userAuth) : existing)
+                .toList());
     }
 
     public UserAuths updatedWith(UserAuth userAuth, Instant time) {
         var authList = Stream.concat(auths.stream(), Stream.of(userAuth))
-            .map(auth ->
-                auth.withoutExpiredLeasesAt(time))
-            .toList();
+                .map(auth -> auth.withoutExpiredLeasesAt(time))
+                .toList();
         var grouped = Maps.groupBy(authList, UserAuth::userId);
-        var auths = grouped.entrySet()
-            .stream()
-            .map(entry ->
-                auths(entry.getValue())
-                    .orElseThrow(() ->
-                        new IllegalStateException("Execpted auths for " + entry.getKey())))
-            .toList();
+        var auths = grouped.entrySet().stream()
+                .map(entry -> auths(entry.getValue())
+                        .orElseThrow(() -> new IllegalStateException("Execpted auths for " + entry.getKey())))
+                .toList();
         return new UserAuths(auths);
     }
 
     public Optional<UserAuth> forUser(String userId) {
         return auths.stream()
-            .filter(auth ->
-                Objects.equals(auth.userId(), userId))
-            .findFirst();
+                .filter(auth -> Objects.equals(auth.userId(), userId))
+                .findFirst();
     }
 
     public Optional<UserAuth> requestedAuth(UserRequest userRequest) {
-        return auths.stream()
-            .filter(userRequest::matches)
-            .findFirst();
+        return auths.stream().filter(userRequest::matches).findFirst();
     }
 
     private static Optional<UserAuth> auths(List<UserAuth> auths) {
-        return auths.stream()
-            .sorted(Comparator.naturalOrder())
-            .reduce(UserAuth::combine);
+        return auths.stream().sorted(Comparator.naturalOrder()).reduce(UserAuth::combine);
     }
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[" +
-               auths.stream()
-                   .map(UserAuth::toString)
-                   .collect(Collectors.joining(", ")) +
-               "]";
+        return getClass().getSimpleName() + "["
+                + auths.stream().map(UserAuth::toString).collect(Collectors.joining(", "))
+                + "]";
     }
 }

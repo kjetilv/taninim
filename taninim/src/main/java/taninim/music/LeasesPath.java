@@ -1,20 +1,16 @@
 package taninim.music;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+
 import module java.base;
 import module uplift.hash;
-
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
 
 public record LeasesPath(Leases leases, LeasePeriod leasePeriod) {
 
     public String toPath() {
         return MessageFormat.format(
-            "{0}{1,number,00000000}-{2}{3}",
-            LEASE_PREFIX,
-            leasePeriod.epochHour(),
-            leases.token().digest(),
-            LEASE_SUFFIX
-        );
+                "{0}{1,number,00000000}-{2}{3}",
+                LEASE_PREFIX, leasePeriod.epochHour(), leases.token().digest(), LEASE_SUFFIX);
     }
 
     public LeasesPath addTracks(List<? extends Hash<K128>> uuids, Instant lapse) {

@@ -1,17 +1,15 @@
 package taninim.music.medias;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.kernel.io.BinaryWritable;
 import com.github.kjetilv.uplift.kernel.io.BytesIO;
 
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
-import static java.util.Objects.requireNonNull;
-
-public record AlbumTrackIds(
-    Hash<K128> title,
-    List<Hash<K128>> tracks
-) implements BinaryWritable {
+public record AlbumTrackIds(Hash<K128> title, List<Hash<K128>> tracks) implements BinaryWritable {
 
     static AlbumTrackIds from(DataInput input) {
         try {

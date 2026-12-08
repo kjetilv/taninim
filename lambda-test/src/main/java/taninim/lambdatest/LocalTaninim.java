@@ -1,6 +1,10 @@
 package taninim.lambdatest;
 
+import static com.github.kjetilv.uplift.flogs.LogLevel.INFO;
+import static com.github.kjetilv.uplift.util.Time.utcSupplier;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.flambda.Flambda;
 import com.github.kjetilv.uplift.flambda.FlambdaSettings;
 import com.github.kjetilv.uplift.flogs.BriefLogEntryFormatter;
@@ -21,16 +25,9 @@ import taninim.util.VirtualRun;
 import taninim.yellin.DefaultYellin;
 import taninim.yellin.YellinLambdaHandler;
 
-import static com.github.kjetilv.uplift.flogs.LogLevel.INFO;
-import static com.github.kjetilv.uplift.util.Time.utcSupplier;
-
 public final class LocalTaninim {
 
-    private static final Logger logger = Flogs.initializeAndGet(
-        "LocalTaninim",
-        INFO,
-        new BriefLogEntryFormatter()
-    );
+    private static final Logger logger = Flogs.initializeAndGet("LocalTaninim", INFO, new BriefLogEntryFormatter());
 
     @SuppressWarnings("resource")
     static void main() {
@@ -41,17 +38,9 @@ public final class LocalTaninim {
         var kuduFlambda = kuduFlambda(time);
 
         var kuduClientSettings = new LambdaClientSettings(ENV, utcSupplier());
-        var kudu = new KuduLambdaHandler(Kudu.create(
-            kuduClientSettings,
-            taninimSettings,
-            S3AccessorFactory.defaultFactory(ENV)
-        ));
-        var kuduLambdaManaged = Lambda.managed(
-            "localTaninim-kudu",
-            kuduFlambda.lambdaUri(),
-            kuduClientSettings,
-            kudu
-        );
+        var kudu = new KuduLambdaHandler(
+                Kudu.create(kuduClientSettings, taninimSettings, S3AccessorFactory.defaultFactory(ENV)));
+        var kuduLambdaManaged = Lambda.managed("localTaninim-kudu", kuduFlambda.lambdaUri(), kuduClientSettings, kudu);
 
         var yellinFlambda = yellinFlambda(time);
 
@@ -60,53 +49,32 @@ public final class LocalTaninim {
         var authenticator = new DefaultFbAuthenticator();
 
         var yellin = DefaultYellin.create(
-            S3AccessorFactory.defaultFactory(ENV).create(),
-            yellinClientSettings.time(),
-            taninimSettings.sessionDuration(),
-            taninimSettings.leaseDuration(),
-            authenticator
-        );
+                S3AccessorFactory.defaultFactory(ENV).create(),
+                yellinClientSettings.time(),
+                taninimSettings.sessionDuration(),
+                taninimSettings.leaseDuration(),
+                authenticator);
 
         var yellinHandler = new YellinLambdaHandler(yellin);
 
-        var yellinLamdbdaManaged = Lambda.managed(
-            "localTaninim-yellin",
-            yellinFlambda.lambdaUri(),
-            yellinClientSettings,
-            yellinHandler
-        );
+        var yellinLamdbdaManaged =
+                Lambda.managed("localTaninim-yellin", yellinFlambda.lambdaUri(), yellinClientSettings, yellinHandler);
 
-        logger.info(
-            "Yellin ➤ {} ⇌ 𝛌⏐{}: {}",
-            yellinFlambda.apiUri(),
-            yellinFlambda.lambdaUri(),
-            yellinHandler
-        );
-        logger.info(
-            "Kudu   ➤ {} ⇌ 𝛌⏐{}: {}",
-            kuduFlambda.apiUri(),
-            kuduFlambda.lambdaUri(),
-            kudu
-        );
+        logger.info("Yellin ➤ {} ⇌ 𝛌⏐{}: {}", yellinFlambda.apiUri(), yellinFlambda.lambdaUri(), yellinHandler);
+        logger.info("Kudu   ➤ {} ⇌ 𝛌⏐{}: {}", kuduFlambda.apiUri(), kuduFlambda.lambdaUri(), kudu);
         var list = Stream.of(
-                new VirtualRun("kudu", kuduLambdaManaged.looper("kudu")),
-                new VirtualRun("yellin", yellinLamdbdaManaged.looper("yellin")),
-                new VirtualRun("kuduFlambda", kuduFlambda),
-                new VirtualRun("yellinFlambda", yellinFlambda)
-            )
-            .map(VirtualRun::start)
-            .toList();
-        Sys.logTimeSinceStartup(duration ->
-            logger.info("Started in {}", duration)
-        );
-        Sys.logTimeAtShutdown(duration ->
-            logger.info("Stopped after {}", duration)
-        );
+                        new VirtualRun("kudu", kuduLambdaManaged.looper("kudu")),
+                        new VirtualRun("yellin", yellinLamdbdaManaged.looper("yellin")),
+                        new VirtualRun("kuduFlambda", kuduFlambda),
+                        new VirtualRun("yellinFlambda", yellinFlambda))
+                .map(VirtualRun::start)
+                .toList();
+        Sys.logTimeSinceStartup(duration -> logger.info("Started in {}", duration));
+        Sys.logTimeAtShutdown(duration -> logger.info("Stopped after {}", duration));
         list.forEach(CompletableFuture::join);
     }
 
-    private LocalTaninim() {
-    }
+    private LocalTaninim() {}
 
     private static final int K = 1_024;
 
@@ -122,45 +90,18 @@ public final class LocalTaninim {
 
     private static Flambda kuduFlambda(InstantSource time) {
         var kuduCors = new CorsSettings(
-            List.of(
-                "https://kjetilv.github.io",
-                "https://localhost:8443"
-            ),
-            List.of("GET", "OPTIONS", "HEAD"),
-            List.of("content-type", "range")
-        );
-        return new Flambda(
-            new FlambdaSettings(
-                "kudu",
-                9002,
-                8082,
-                K * K,
-                10,
-                kuduCors,
-                time
-            ));
+                List.of("https://kjetilv.github.io", "https://localhost:8443"),
+                List.of("GET", "OPTIONS", "HEAD"),
+                List.of("content-type", "range"));
+        return new Flambda(new FlambdaSettings("kudu", 9002, 8082, K * K, 10, kuduCors, time));
     }
 
     private static Flambda yellinFlambda(InstantSource time) {
         var yellinCors = new CorsSettings(
-            List.of(
-                "https://kjetilv.github.io",
-                "https://localhost:8443"
-            ),
-            List.of("POST", "DELETE", "OPTIONS", "HEAD"),
-            List.of("content-type")
-        );
+                List.of("https://kjetilv.github.io", "https://localhost:8443"),
+                List.of("POST", "DELETE", "OPTIONS", "HEAD"),
+                List.of("content-type"));
         var yellinSize = 64 * K;
-        return new Flambda(
-            new FlambdaSettings(
-                "yellin",
-                9001,
-                8081,
-                yellinSize * 2,
-                10,
-                yellinCors,
-                time
-            )
-        );
+        return new Flambda(new FlambdaSettings("yellin", 9001, 8081, yellinSize * 2, 10, yellinCors, time));
     }
 }

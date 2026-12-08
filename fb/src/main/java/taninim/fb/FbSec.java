@@ -18,8 +18,7 @@ public final class FbSec {
         };
     }
 
-    private FbSec() {
-    }
+    private FbSec() {}
 
     private static final String FB_SEC = "fbSec";
 

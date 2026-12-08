@@ -1,6 +1,9 @@
 package taninim.yellin;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import taninim.auth.Authed;
@@ -8,17 +11,14 @@ import taninim.music.medias.UserAuth;
 import taninim.music.medias.UserAuths;
 import taninim.music.medias.UserRequest;
 
-import static java.util.Objects.requireNonNull;
-
 final class DefaultAuthorizer implements Authorizer {
 
     static Authorizer create(
-        Supplier<UserAuths> authIds,
-        Consumer<UserAuths> updateAuthIds,
-        Duration sessionDuration,
-        Duration leaseDuration,
-        InstantSource time
-    ) {
+            Supplier<UserAuths> authIds,
+            Consumer<UserAuths> updateAuthIds,
+            Duration sessionDuration,
+            Duration leaseDuration,
+            InstantSource time) {
         return new DefaultAuthorizer(authIds, updateAuthIds, sessionDuration, leaseDuration, time);
     }
 
@@ -33,12 +33,11 @@ final class DefaultAuthorizer implements Authorizer {
     private final InstantSource time;
 
     private DefaultAuthorizer(
-        Supplier<UserAuths> authIds,
-        Consumer<UserAuths> updateAuthIds,
-        Duration sessionDuration,
-        Duration leaseDuration,
-        InstantSource time
-    ) {
+            Supplier<UserAuths> authIds,
+            Consumer<UserAuths> updateAuthIds,
+            Duration sessionDuration,
+            Duration leaseDuration,
+            InstantSource time) {
         this.authIds = requireNonNull(authIds, "authIds");
         this.updateAuthIds = requireNonNull(updateAuthIds, "updateAuthIds");
         this.sessionDuration = requireNonNull(sessionDuration, "sessionDuration");
@@ -50,32 +49,29 @@ final class DefaultAuthorizer implements Authorizer {
     public Authed<UserAuth> login(String userId, boolean createSession) {
         var userAuths = this.authIds.get();
         var time = this.time.instant();
-        return userAuths.forUser(userId)
-            .map(userAuth ->
-                userAuth.withoutExpiredLeasesAt(time))
-            .filter(userAuth ->
-                userAuth.validAt(time))
-            .map(Authed::authorized)
-            .orElseGet(() ->
-                createSession
-                    ? Authed.authorized(createLogin(userAuths, userId, time))
-                    : Authed.unauthorized("No current session"));
+        return userAuths
+                .forUser(userId)
+                .map(userAuth -> userAuth.withoutExpiredLeasesAt(time))
+                .filter(userAuth -> userAuth.validAt(time))
+                .map(Authed::authorized)
+                .orElseGet(() -> createSession
+                        ? Authed.authorized(createLogin(userAuths, userId, time))
+                        : Authed.unauthorized("No current session"));
     }
 
     @Override
     public Authed<UserAuth> authorize(UserRequest request) {
         var userAuths = this.authIds.get();
         return conflictingLease(userAuths, request.userId(), request.albumId())
-            .map(conflictingLease ->
-                Authed.<UserAuth>unauthorized(remaining(conflictingLease)))
-            .orElseGet(() -> {
-                var time = this.time.instant();
-                var requested = requestedAuth(request, time);
-                var auths = userAuths.updatedWith(requested, time);
-                updateAuthIds.accept(auths);
-                var userAuth = auths.requestedAuth(request);
-                return Authed.resolve(userAuth);
-            });
+                .map(conflictingLease -> Authed.<UserAuth>unauthorized(remaining(conflictingLease)))
+                .orElseGet(() -> {
+                    var time = this.time.instant();
+                    var requested = requestedAuth(request, time);
+                    var auths = userAuths.updatedWith(requested, time);
+                    updateAuthIds.accept(auths);
+                    var userAuth = auths.requestedAuth(request);
+                    return Authed.resolve(userAuth);
+                });
     }
 
     @Override
@@ -98,39 +94,25 @@ final class DefaultAuthorizer implements Authorizer {
 
     private UserAuth requestedAuth(UserRequest request, Instant time) {
         return new UserAuth(
-            request.userId(),
-            time,
-            request.token(),
-            List.of(
-                new UserAuth.AlbumLease(
-                    request.albumId(),
-                    time.plus(leaseDuration)
-                ))
-        );
+                request.userId(),
+                time,
+                request.token(),
+                List.of(new UserAuth.AlbumLease(request.albumId(), time.plus(leaseDuration))));
     }
 
     private static Optional<UserAuth.AlbumLease> conflictingLease(
-        UserAuths userAuths,
-        String userId,
-        Hash<HashKind.K128> uuid
-    ) {
-        return userAuths.auths()
-            .stream()
-            .filter(notFor(userId))
-            .flatMap(existingAuth ->
-                conflictingLeases(existingAuth, uuid))
-            .findFirst();
+            UserAuths userAuths, String userId, Hash<HashKind.K128> uuid) {
+        return userAuths.auths().stream()
+                .filter(notFor(userId))
+                .flatMap(existingAuth -> conflictingLeases(existingAuth, uuid))
+                .findFirst();
     }
 
     private static Predicate<UserAuth> notFor(String userId) {
-        return userAuth ->
-            !userAuth.matches(userId);
+        return userAuth -> !userAuth.matches(userId);
     }
 
     private static Stream<UserAuth.AlbumLease> conflictingLeases(UserAuth existingAuth, Hash<HashKind.K128> uuid) {
-        return existingAuth.albumLeases()
-            .stream()
-            .filter(lease ->
-                lease.isFor(uuid));
+        return existingAuth.albumLeases().stream().filter(lease -> lease.isFor(uuid));
     }
 }

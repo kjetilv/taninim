@@ -1,20 +1,21 @@
 package taninim.music.medias;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.kernel.io.BinaryWritable;
 import com.github.kjetilv.uplift.kernel.io.BytesIO;
 import taninim.util.Maps;
-
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
 
 public record MediaIds(List<AlbumTrackIds> albumTrackIds) implements BinaryWritable {
 
     public static MediaIds from(DataInput input) {
         try {
             var albumTrackIds = IntStream.range(0, input.readInt())
-                .mapToObj(__ -> AlbumTrackIds.from(input))
-                .toList();
+                    .mapToObj(__ -> AlbumTrackIds.from(input))
+                    .toList();
             return new MediaIds(albumTrackIds);
         } catch (Exception e) {
             throw new IllegalStateException(e);

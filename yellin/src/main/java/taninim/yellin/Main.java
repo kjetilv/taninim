@@ -1,6 +1,7 @@
 package taninim.yellin;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.FlogsHandler;
 import com.github.kjetilv.uplift.flogs.LogLevel;
@@ -25,37 +26,24 @@ public final class Main {
 
         var fbAuthenticator = (Authenticator) new DefaultFbAuthenticator();
 
-        var taninimSettings = new TaninimSettings(
-            Duration.ofDays(1),
-            Duration.ofHours(1),
-            1024 * 1024
-        );
+        var taninimSettings = new TaninimSettings(Duration.ofDays(1), Duration.ofHours(1), 1024 * 1024);
 
         var yellin = DefaultYellin.create(
-            s3AccessorFactory.create(),
-            clientSettings.time(),
-            taninimSettings.sessionDuration(),
-            taninimSettings.leaseDuration(),
-            fbAuthenticator
-        );
+                s3AccessorFactory.create(),
+                clientSettings.time(),
+                taninimSettings.sessionDuration(),
+                taninimSettings.leaseDuration(),
+                fbAuthenticator);
 
         var uri = env.awsLambdaUri();
-        try (
-            var managed = Lambda.managed(
-                "yellin",
-                uri,
-                clientSettings,
-                new YellinLambdaHandler(yellin)
-            )
-        ) {
+        try (var managed = Lambda.managed("yellin", uri, clientSettings, new YellinLambdaHandler(yellin))) {
             managed.accept("yellin");
         } catch (Exception e) {
             throw new RuntimeException("Failed to run/close", e);
         }
     }
 
-    private Main() {
-    }
+    private Main() {}
 
     static {
         Flogs.initialize(LogLevel.DEBUG);

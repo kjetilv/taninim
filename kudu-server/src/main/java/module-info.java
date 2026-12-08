@@ -4,20 +4,18 @@
 /// @jenesis.release 25
 module taninim.kudu.server {
     requires java.management;
-
     requires uplift.flogs;
     requires uplift.hash;
     requires uplift.kernel;
     requires uplift.s3;
     requires uplift.synchttp;
     requires uplift.util;
-
     requires taninim.kudu;
     requires taninim.server;
     requires taninim.taninim;
-
     requires jdk.incubator.vector;
 
     //noinspection JavaModuleDefinition
-    opens taninim.kudu.server to org.graalvm.nativeimage.guest.staging;
+    opens taninim.kudu.server to
+            org.graalvm.nativeimage.guest.staging;
 }

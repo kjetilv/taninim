@@ -4,8 +4,8 @@
 module taninim.kudu.test {
     requires org.junit.jupiter.api;
     requires org.assertj.core;
-
     requires taninim.kudu;
 
-    opens taninim.kudu.test to org.junit.platform.commons;
+    opens taninim.kudu.test to
+            org.junit.platform.commons;
 }

@@ -1,6 +1,7 @@
 package taninim.music.aural;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.kernel.io.Range;
 import taninim.auth.Authed;
 
@@ -15,14 +16,13 @@ public record Chunk(String format, long start, long end, long totalSize) {
         if (start == null || start < range.length()) {
             try {
                 return Authed.authorized(new Chunk(
-                    format,
-                    start == null ? 0 : start,
-                    computeExclusiveEnd(range, range.length(), transferSize),
-                    range.length()
-                ));
+                        format,
+                        start == null ? 0 : start,
+                        computeExclusiveEnd(range, range.length(), transferSize),
+                        range.length()));
             } catch (Exception e) {
                 throw new IllegalStateException(
-                    range + " could not create chunk for format " + format + ", transferSize " + transferSize, e);
+                        range + " could not create chunk for format " + format + ", transferSize " + transferSize, e);
             }
         }
         return Authed.empty();
@@ -75,14 +75,11 @@ public record Chunk(String format, long start, long end, long totalSize) {
         var specifiedEnd = range.exclusiveEnd() == null ? fileSize : Math.min(range.exclusiveEnd(), fileSize);
         var truncate = transferSize > 0 && transferSize < fileSize;
         return LongStream.of(
-                specifiedEnd,
-                range.start() + fileSize,
-                truncate
-                    ? range.start() + transferSize
-                    : Long.MAX_VALUE
-            )
-            .min()
-            .orElseThrow();
+                        specifiedEnd,
+                        range.start() + fileSize,
+                        truncate ? range.start() + transferSize : Long.MAX_VALUE)
+                .min()
+                .orElseThrow();
     }
 
     @Override
@@ -90,10 +87,9 @@ public record Chunk(String format, long start, long end, long totalSize) {
         var startPerc = start * 100 / totalSize;
         var endPerc = end * 100 / totalSize;
         return MessageFormat.format(
-            "{0}[{1} {2}%]",
-            getClass().getSimpleName(),
-            rangeResponseHeader(),
-            startPerc == endPerc ? startPerc : startPerc + "-" + endPerc
-        );
+                "{0}[{1} {2}%]",
+                getClass().getSimpleName(),
+                rangeResponseHeader(),
+                startPerc == endPerc ? startPerc : startPerc + "-" + endPerc);
     }
 }

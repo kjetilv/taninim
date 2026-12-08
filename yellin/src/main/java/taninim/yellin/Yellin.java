@@ -3,7 +3,6 @@ package taninim.yellin;
 import module java.base;
 import module taninim.fb;
 import module taninim.taninim;
-import taninim.fb.ExtAuthResponse;
 
 public interface Yellin {
 

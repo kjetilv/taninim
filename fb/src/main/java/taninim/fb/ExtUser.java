@@ -1,9 +1,10 @@
 package taninim.fb;
 
-import module java.base;
-import com.github.kjetilv.uplift.json.anno.JsonRecord;
-
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.json.anno.JsonRecord;
 
 @JsonRecord
 public record ExtUser(String name, String id) {

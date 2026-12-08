@@ -1,20 +1,17 @@
 package taninim.music.medias;
 
-import module java.base;
-import com.github.kjetilv.uplift.hash.Hash;
-import com.github.kjetilv.uplift.kernel.io.BinaryWritable;
-import taninim.util.Maps;
-
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static com.github.kjetilv.uplift.kernel.io.BytesIO.*;
 import static java.util.Objects.requireNonNull;
 
-public record UserAuth(
-    String userId,
-    Instant expiry,
-    Hash<K128> token,
-    List<AlbumLease> albumLeases
-) implements BinaryWritable, Comparable<UserAuth> {
+import module java.base;
+
+import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.kernel.io.BinaryWritable;
+import taninim.util.Maps;
+
+public record UserAuth(String userId, Instant expiry, Hash<K128> token, List<AlbumLease> albumLeases)
+        implements BinaryWritable, Comparable<UserAuth> {
 
     static UserAuth from(DataInput input) {
         try {
@@ -50,16 +47,16 @@ public record UserAuth(
             throw new IllegalArgumentException(this + ": No user id");
         }
         this.albumLeases = albumLeases == null || albumLeases.isEmpty()
-            ? Collections.emptyList()
-            : Maps.noDuplicates(albumLeases, AlbumLease::albumId);
+                ? Collections.emptyList()
+                : Maps.noDuplicates(albumLeases, AlbumLease::albumId);
     }
 
     @Override
     public int writeTo(DataOutput output) {
-        return writeString(output, userId) +
-               writeInstant(output, expiry) +
-               writeHash128(output, token) +
-               writeWritables(output, albumLeases);
+        return writeString(output, userId)
+                + writeInstant(output, expiry)
+                + writeHash128(output, token)
+                + writeWritables(output, albumLeases);
     }
 
     @Override
@@ -69,37 +66,21 @@ public record UserAuth(
 
     public UserAuth withoutExpiredLeasesAt(Instant time) {
         return new UserAuth(
-            userId(),
-            expiry(),
-            token(),
-            albumLeases().stream()
-                .filter(activeAt(time))
-                .toList()
-        );
+                userId(),
+                expiry(),
+                token(),
+                albumLeases().stream().filter(activeAt(time)).toList());
     }
 
     public UserAuth combine(UserAuth update) {
         if (matches(update)) {
-            var combinedAlbumLeases = Stream.concat(
-                    albumLeases.stream(),
-                    update.albumLeases()
-                        .stream()
-                )
-                .toList();
-            var newestAlbumLeases = Maps.groupBy(combinedAlbumLeases, AlbumLease::albumId)
-                .values()
-                .stream()
-                .map(leaseGroup ->
-                    leaseGroup.stream()
-                        .min(Comparator.comparing(AlbumLease::expiry)))
-                .flatMap(Optional::stream)
-                .toList();
-            return new UserAuth(
-                update.userId(),
-                update.expiry(),
-                update.token(),
-                newestAlbumLeases
-            );
+            var combinedAlbumLeases = Stream.concat(albumLeases.stream(), update.albumLeases().stream())
+                    .toList();
+            var newestAlbumLeases = Maps.groupBy(combinedAlbumLeases, AlbumLease::albumId).values().stream()
+                    .map(leaseGroup -> leaseGroup.stream().min(Comparator.comparing(AlbumLease::expiry)))
+                    .flatMap(Optional::stream)
+                    .toList();
+            return new UserAuth(update.userId(), update.expiry(), update.token(), newestAlbumLeases);
         }
         throw new IllegalStateException(this + " != " + update);
     }
@@ -107,19 +88,14 @@ public record UserAuth(
     public UserAuth without(UserAuth userAuth) {
         if (matches(userAuth)) {
             Collection<Hash<K128>> clearedUuids =
-                userAuth.albumLeases()
-                    .stream()
-                    .map(AlbumLease::albumId)
-                    .collect(Collectors.toSet());
+                    userAuth.albumLeases().stream().map(AlbumLease::albumId).collect(Collectors.toSet());
             return new UserAuth(
-                userId,
-                expiry,
-                token,
-                albumLeases.stream()
-                    .filter(existing ->
-                        !clearedUuids.contains(existing.albumId()))
-                    .toList()
-            );
+                    userId,
+                    expiry,
+                    token,
+                    albumLeases.stream()
+                            .filter(existing -> !clearedUuids.contains(existing.albumId()))
+                            .toList());
         }
         throw new IllegalStateException(this + " != " + userAuth);
     }
@@ -137,8 +113,7 @@ public record UserAuth(
     }
 
     private static Predicate<AlbumLease> activeAt(Instant time) {
-        return albumLease ->
-            time.isBefore(albumLease.expiry());
+        return albumLease -> time.isBefore(albumLease.expiry());
     }
 
     public record AlbumLease(Hash<K128> albumId, Instant expiry) implements BinaryWritable {
@@ -164,7 +139,7 @@ public record UserAuth(
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[" + userId + "/" + token + "=>" + expiry +
-               ", " + albumLeases.size() + " albums leased]";
+        return getClass().getSimpleName() + "[" + userId + "/" + token + "=>" + expiry + ", " + albumLeases.size()
+                + " albums leased]";
     }
 }

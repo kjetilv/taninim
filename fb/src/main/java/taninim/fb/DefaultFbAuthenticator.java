@@ -1,11 +1,12 @@
 package taninim.fb;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import module java.base;
 import module java.net.http;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import static java.nio.charset.StandardCharsets.UTF_8;
 
 public final class DefaultFbAuthenticator implements Authenticator {
 
@@ -45,16 +46,15 @@ public final class DefaultFbAuthenticator implements Authenticator {
             return Optional.empty();
         }
         throw new IllegalStateException(
-            "Failed to login to fb: " + authResponse + ", " + response.statusCode() + ": " + response.body()
-        );
+                "Failed to login to fb: " + authResponse + ", " + response.statusCode() + ": " + response.body());
     }
 
     private URI uri(ExtAuthResponse authResponse, String id) {
         var token = authResponse.accessToken();
-        return URI.create(GRAPH + "/" + encode(id) +
-                          "?fields=id,name" +
-                          "&access_token=" + encode(token) +
-                          "&appsecret_proof=" + proof(token));
+        return URI.create(GRAPH + "/" + encode(id) + "?fields=id,name"
+                + "&access_token="
+                + encode(token) + "&appsecret_proof="
+                + proof(token));
     }
 
     private String proof(String token) {

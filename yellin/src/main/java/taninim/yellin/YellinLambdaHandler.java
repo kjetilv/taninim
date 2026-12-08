@@ -1,6 +1,9 @@
 package taninim.yellin;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.json.JsonReader;
 import com.github.kjetilv.uplift.json.JsonWriter;
 import com.github.kjetilv.uplift.lambda.LambdaHandlerSupport;
@@ -8,8 +11,6 @@ import com.github.kjetilv.uplift.lambda.LambdaPayload;
 import com.github.kjetilv.uplift.lambda.LambdaResult;
 import taninim.fb.ExtAuthResponse;
 import taninim.fb.ExtAuthResponseRW;
-
-import static java.util.Objects.requireNonNull;
 
 public final class YellinLambdaHandler extends LambdaHandlerSupport {
 
@@ -37,40 +38,34 @@ public final class YellinLambdaHandler extends LambdaHandlerSupport {
     private LambdaResult authenticate(String body) {
         var extAuthResponse = RESPONSE_JSON_READER.read(body);
         return yellin.createLease(extAuthResponse)
-            .map(result ->
-                lambdaResult(LEASES_WRITER.write(result).toByteArray()))
-            .orElseGet(
-                errorSupplier(UNAUTHORIZED, "Failed to authenticate: {}", this));
+                .map(result -> lambdaResult(LEASES_WRITER.write(result).toByteArray()))
+                .orElseGet(errorSupplier(UNAUTHORIZED, "Failed to authenticate: {}", this));
     }
 
     private LambdaResult addLease(String body) {
         var acquire = LeasesRequest.acquire(body);
         var resultAuthed = yellin.requestLease(acquire)
-            .map(LEASES_WRITER::write)
-            .map(ByteArrayOutputStream::toByteArray)
-            .map(LambdaHandlerSupport::lambdaResult);
-        return resultAuthed.orElseGet(
-            errorSupplier(BAD_REQUEST, "Failed to add lease: {}", this));
+                .map(LEASES_WRITER::write)
+                .map(ByteArrayOutputStream::toByteArray)
+                .map(LambdaHandlerSupport::lambdaResult);
+        return resultAuthed.orElseGet(errorSupplier(BAD_REQUEST, "Failed to add lease: {}", this));
     }
 
     private LambdaResult removeLease(String body) {
         var release = LeasesRequest.release(body);
         return yellin.dismissLease(release)
-            .map(result ->
-                lambdaResult(LEASES_WRITER.write(result).toByteArray()))
-            .orElseGet(
-                errorSupplier(BAD_REQUEST, "Failed to remove lease: {}", this));
+                .map(result -> lambdaResult(LEASES_WRITER.write(result).toByteArray()))
+                .orElseGet(errorSupplier(BAD_REQUEST, "Failed to remove lease: {}", this));
     }
 
     private static final JsonWriter<byte[], LeasesActivation, ByteArrayOutputStream> LEASES_WRITER =
-        LeasesActivationRW.INSTANCE.bytesWriter();
+            LeasesActivationRW.INSTANCE.bytesWriter();
 
     private static final JsonReader<String, ExtAuthResponse> RESPONSE_JSON_READER =
-        ExtAuthResponseRW.INSTANCE.stringReader();
+            ExtAuthResponseRW.INSTANCE.stringReader();
 
     private static Optional<LambdaResult> handle(String body, Function<String, LambdaResult> bodyHandler) {
-        return Optional.ofNullable(body)
-            .map(bodyHandler);
+        return Optional.ofNullable(body).map(bodyHandler);
     }
 
     @Override

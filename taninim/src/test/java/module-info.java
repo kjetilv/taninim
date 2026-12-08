@@ -6,5 +6,6 @@ module taninim.taninim.test {
     requires org.assertj.core;
     requires taninim.taninim;
 
-    opens taninim.music.test to org.junit.platform.commons;
+    opens taninim.music.test to
+            org.junit.platform.commons;
 }

@@ -1,15 +1,16 @@
 package taninim.uplift;
 
+import static software.amazon.awscdk.services.lambda.Architecture.ARM_64;
+import static software.amazon.awscdk.services.lambda.HttpMethod.*;
+
 import module java.base;
+
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.services.lambda.*;
 import software.amazon.awscdk.services.lambda.Runtime;
 import software.amazon.awscdk.services.s3.Bucket;
 import software.amazon.awscdk.services.s3.IBucket;
-
-import static software.amazon.awscdk.services.lambda.Architecture.ARM_64;
-import static software.amazon.awscdk.services.lambda.HttpMethod.*;
 
 @SuppressWarnings({"unused", "MagicNumber"})
 public class LambdaStacker implements Consumer<Stack> {
@@ -29,37 +30,29 @@ public class LambdaStacker implements Consumer<Stack> {
 
     private static void stackYellin(Stack stack, IBucket taninimBucket) {
         var yellin = complete(functionBuilder(stack, "yellin-taninim")
-            .description("Authorization and access control")
-            .functionName("yellin-taninim")
-            .code(Code.fromAsset("/lambdas/yellin.zip"))
-            .environment(Map.of(
-                FB_SEC, get(FB_SEC),
-                BUCKET_ENV_VAR, get(BUCKET_PROPERTY)
-            )));
+                .description("Authorization and access control")
+                .functionName("yellin-taninim")
+                .code(Code.fromAsset("/lambdas/yellin.zip"))
+                .environment(Map.of(
+                        FB_SEC, get(FB_SEC),
+                        BUCKET_ENV_VAR, get(BUCKET_PROPERTY))));
         taninimBucket.grantReadWrite(Objects.requireNonNull(yellin.getRole()));
         functionUrl(stack, "yellin-taninim-fu", yellin)
-            .cors(corsOptions(
-                List.of(POST, DELETE),
-                List.of("Content-Type")
-            ))
-            .build();
+                .cors(corsOptions(List.of(POST, DELETE), List.of("Content-Type")))
+                .build();
     }
 
     private static void stackKudu(Stack stack, IBucket taninimBucket) {
         var kudu = complete(functionBuilder(stack, "kudu-taninim")
-            .description("Serves authorized audio streams")
-            .functionName("kudu-taninim")
-            .code(Code.fromAsset("/lambdas/kudu.zip"))
-            .environment(Map.of(BUCKET_ENV_VAR, get(BUCKET_PROPERTY)))
-        );
+                .description("Serves authorized audio streams")
+                .functionName("kudu-taninim")
+                .code(Code.fromAsset("/lambdas/kudu.zip"))
+                .environment(Map.of(BUCKET_ENV_VAR, get(BUCKET_PROPERTY))));
         taninimBucket.grantRead(Objects.requireNonNull(kudu.getRole()));
         functionUrl(stack, "kudu-taninim-fu", kudu)
-            .authType(FunctionUrlAuthType.NONE)
-            .cors(corsOptions(
-                List.of(GET),
-                List.of("Content-Type", "Range")
-            ))
-            .build();
+                .authType(FunctionUrlAuthType.NONE)
+                .cors(corsOptions(List.of(GET), List.of("Content-Type", "Range")))
+                .build();
     }
 
     private static Function.Builder functionBuilder(Stack stack, String id) {
@@ -67,31 +60,25 @@ public class LambdaStacker implements Consumer<Stack> {
     }
 
     private static IFunction complete(Function.Builder builder) {
-        IFunction yellinFunction = builder
-            .handler("bootstrap")
-            .architecture(ARM_64)
-            .memorySize(128)
-            .runtime(Runtime.PROVIDED_AL2023)
-            .timeout(Duration.seconds(20))
-            .build();
+        IFunction yellinFunction = builder.handler("bootstrap")
+                .architecture(ARM_64)
+                .memorySize(128)
+                .runtime(Runtime.PROVIDED_AL2023)
+                .timeout(Duration.seconds(20))
+                .build();
         return yellinFunction;
     }
 
     private static FunctionUrl.Builder functionUrl(Stack stack, String id, IFunction kuduFunction) {
-        return FunctionUrl.Builder
-            .create(stack, id).function(kuduFunction)
-            .authType(FunctionUrlAuthType.NONE);
+        return FunctionUrl.Builder.create(stack, id).function(kuduFunction).authType(FunctionUrlAuthType.NONE);
     }
 
     private static FunctionUrlCorsOptions corsOptions(List<HttpMethod> methods, List<String> headers) {
         var builder = FunctionUrlCorsOptions.builder()
-            .allowedMethods(methods)
-            .allowedOrigins(List.of(
-                "https://kjetilv.github.io",
-                "https://localhost:8443"
-            ))
-            .maxAge(Duration.days(1))
-            .allowCredentials(false);
+                .allowedMethods(methods)
+                .allowedOrigins(List.of("https://kjetilv.github.io", "https://localhost:8443"))
+                .maxAge(Duration.days(1))
+                .allowCredentials(false);
         if (headers != null && !headers.isEmpty()) {
             builder.allowedHeaders(headers);
         }
@@ -100,10 +87,9 @@ public class LambdaStacker implements Consumer<Stack> {
 
     private static String get(String property) {
         return Optional.ofNullable(System.getenv(property))
-            .filter(value ->
-                !value.isBlank() && !value.equals("null"))
-            .orElseThrow(() ->
-                new IllegalStateException(property + " must be set in environment: `" + System.getenv(property) + "`"));
+                .filter(value -> !value.isBlank() && !value.equals("null"))
+                .orElseThrow(() -> new IllegalStateException(
+                        property + " must be set in environment: `" + System.getenv(property) + "`"));
     }
 
     private static IBucket bucket(Stack stack) {

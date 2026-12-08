@@ -1,10 +1,11 @@
 package taninim.music.medias;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
-
-import static java.util.Objects.requireNonNull;
 
 public record UserRequest(String userId, Hash<K128> token, Hash<K128> albumId) {
 
@@ -18,7 +19,6 @@ public record UserRequest(String userId, Hash<K128> token, Hash<K128> albumId) {
     }
 
     boolean matches(UserAuth userAuth) {
-        return Objects.equals(userAuth.userId(), this.userId) &&
-               Objects.equals(userAuth.token(), this.token);
+        return Objects.equals(userAuth.userId(), this.userId) && Objects.equals(userAuth.token(), this.token);
     }
 }

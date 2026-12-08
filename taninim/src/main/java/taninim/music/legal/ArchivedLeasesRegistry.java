@@ -1,14 +1,15 @@
 package taninim.music.legal;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import taninim.auth.Authed;
 import taninim.music.*;
-
-import static java.util.Objects.requireNonNull;
 
 public final class ArchivedLeasesRegistry implements LeasesRegistry {
 
@@ -55,52 +56,35 @@ public final class ArchivedLeasesRegistry implements LeasesRegistry {
     }
 
     private Optional<LeasesPath> validToken(
-        Hash<HashKind.K128> token,
-        List<String> pathsForToken,
-        Instant time,
-        LeasePeriod leasePeriod
-    ) {
-        return pathsForToken
-            .stream()
-            .max(BY_EPOCH_HOUR)
-            .flatMap(path ->
-                archives.retrieveRecord(path)
-                    .map(archivedRecord ->
-                        leases(token, archivedRecord).validAt(time))
-                    .filter(leases ->
-                        leases.stillActiveAt(leasePeriod.start()))
-                    .map(leases ->
-                        leases.validAt(time))
-                    .map(leases ->
-                        new LeasesPath(leases, leasePeriod)));
+            Hash<HashKind.K128> token, List<String> pathsForToken, Instant time, LeasePeriod leasePeriod) {
+        return pathsForToken.stream()
+                .max(BY_EPOCH_HOUR)
+                .flatMap(path -> archives.retrieveRecord(path)
+                        .map(archivedRecord -> leases(token, archivedRecord).validAt(time))
+                        .filter(leases -> leases.stillActiveAt(leasePeriod.start()))
+                        .map(leases -> leases.validAt(time))
+                        .map(leases -> new LeasesPath(leases, leasePeriod)));
     }
 
     private List<String> pathsFor(Hash<HashKind.K128> token) {
-        return archives.retrievePaths(LEASE_PREFIX, recordFor(token))
-            .toList();
+        return archives.retrievePaths(LEASE_PREFIX, recordFor(token)).toList();
     }
 
     private LeasesPath stored(LeasesPath leasesPath) {
         var archivedRecord = recordOf(leasesPath);
         log.info(
-            "Creating leases @ {}: {} bytes, {} lines",
-            archivedRecord.path(),
-            archivedRecord.body().length(),
-            archivedRecord.contents().size()
-        );
+                "Creating leases @ {}: {} bytes, {} lines",
+                archivedRecord.path(),
+                archivedRecord.body().length(),
+                archivedRecord.contents().size());
         archives.storeRecord(archivedRecord);
         return leasesPath;
     }
 
     private void deleteOutdated(Instant time) {
-        Collection<Long> active = LeasePeriod.starting(time).epochHoursBack(leaseDuration)
-            .collect(Collectors.toSet());
-        try (
-            var records = archives.retrievePaths(
-                LEASE_PREFIX,
-                path -> !active.contains(epochHour(path))
-            )
-        ) {
+        Collection<Long> active =
+                LeasePeriod.starting(time).epochHoursBack(leaseDuration).collect(Collectors.toSet());
+        try (var records = archives.retrievePaths(LEASE_PREFIX, path -> !active.contains(epochHour(path)))) {
             var paths = records.toList();
             if (!paths.isEmpty()) {
                 archives.clearRecords(paths);
@@ -129,18 +113,13 @@ public final class ArchivedLeasesRegistry implements LeasesRegistry {
     }
 
     private static List<Leases.Lease> leases(ArchivedRecord archivedRecord) {
-        return archivedRecord.contents()
-            .stream()
-            .map(String::trim)
-            .filter(string -> !string.isBlank())
-            .map(line ->
-                line.split(" ", 2))
-            .map(tokenLease ->
-                new Leases.Lease(
-                    Hash.from(tokenLease[0]),
-                    Instant.ofEpochSecond(Long.parseLong(tokenLease[1]))
-                ))
-            .toList();
+        return archivedRecord.contents().stream()
+                .map(String::trim)
+                .filter(string -> !string.isBlank())
+                .map(line -> line.split(" ", 2))
+                .map(tokenLease -> new Leases.Lease(
+                        Hash.from(tokenLease[0]), Instant.ofEpochSecond(Long.parseLong(tokenLease[1]))))
+                .toList();
     }
 
     private static Long epochHour(String path) {

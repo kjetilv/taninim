@@ -1,18 +1,12 @@
 package taninim.yellin;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+
 import module java.base;
 import module uplift.json.anno;
 
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
-
 @JsonRecord
-public record LeasesActivation(
-    String name,
-    String userId,
-    String token,
-    List<String> trackUUIDs,
-    Instant expiry
-) {
+public record LeasesActivation(String name, String userId, String token, List<String> trackUUIDs, Instant expiry) {
 
     public LeasesActivation(String name, String userId, List<String> trackUUIDs, Instant expiry) {
         this(name, userId, null, trackUUIDs, expiry);

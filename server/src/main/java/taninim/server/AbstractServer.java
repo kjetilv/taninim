@@ -1,6 +1,7 @@
 package taninim.server;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.kernel.Env;
 import com.github.kjetilv.uplift.s3.S3Accessor;
 import com.github.kjetilv.uplift.util.Virtuals;
@@ -13,10 +14,7 @@ public abstract class AbstractServer {
 
     protected AbstractServer(String name, String... args) {
         parameters = Parameters.parse(args);
-        s3Accessor = S3Accessor.fromEnvironment(
-            Env.actual(),
-            Virtuals.executor(name)
-        );
+        s3Accessor = S3Accessor.fromEnvironment(Env.actual(), Virtuals.executor(name));
     }
 
     public abstract void run();

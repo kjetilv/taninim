@@ -1,6 +1,9 @@
 package taninim.lambdatest.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.flambda.EmptyEnv;
 import com.github.kjetilv.uplift.flambda.LambdaHarness;
 import com.github.kjetilv.uplift.flambda.Reqs;
@@ -16,6 +19,7 @@ import com.github.kjetilv.uplift.lambda.LambdaClientSettings;
 import com.github.kjetilv.uplift.lambda.LambdaHandler;
 import com.github.kjetilv.uplift.s3.S3Accessor;
 import com.github.kjetilv.uplift.synchttp.CorsSettings;
+import java.net.http.HttpResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,16 +36,8 @@ import taninim.music.medias.AlbumTrackIds;
 import taninim.music.medias.MediaIds;
 import taninim.yellin.*;
 
-import java.net.http.HttpResponse;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
-@SuppressWarnings(
-    {
-        "MagicNumber", "SameParameterValue", "FieldCanBeLocal", "WeakerAccess", "unused"
-    }
-)
-//@Timeout(3)
+@SuppressWarnings({"MagicNumber", "SameParameterValue", "FieldCanBeLocal", "WeakerAccess", "unused"})
+// @Timeout(3)
 class Lambdas2Test {
 
     private Map<String, S3Data> s3 = new ConcurrentHashMap<>();
@@ -70,49 +66,29 @@ class Lambdas2Test {
         s3Accessor.put("ids.json", idsJson);
         s3Accessor.put("media.jsonl.gz", zippedLibrary());
 
-        var mediaIds = mediaIds(
-            album(album1, track1a, track1b),
-            album(album2, track2a, track2b, track2c)
-        );
+        var mediaIds = mediaIds(album(album1, track1a, track1b), album(album2, track2a, track2b, track2c));
 
         put("media-digest.bin", mediaIds);
-        List.of(track1a, track1b, track2a, track2b, track2c)
-            .forEach(track ->
-                putRandomBytes(track.asUuid() + ".m4a"));
+        List.of(track1a, track1b, track2a, track2b, track2c).forEach(track -> putRandomBytes(track.asUuid() + ".m4a"));
 
         var timeRetriever = timeRetriever();
 
-        var taninimSettings = new TaninimSettings(
-            Duration.ofDays(1),
-            Duration.ofHours(4),
-            TRANSFER_SIZE
-        );
+        var taninimSettings = new TaninimSettings(Duration.ofDays(1), Duration.ofHours(4), TRANSFER_SIZE);
 
-        var kuduCors = new CorsSettings(
-            List.of("*"),
-            List.of("POST", "DELETE"),
-            List.of("content-type")
-        );
+        var kuduCors = new CorsSettings(List.of("*"), List.of("POST", "DELETE"), List.of("content-type"));
 
-        var yellinCors = new CorsSettings(
-            List.of("*"),
-            List.of("GET"),
-            List.of("content-type", "range")
-        );
+        var yellinCors = new CorsSettings(List.of("*"), List.of("GET"), List.of("content-type", "range"));
 
-        var yellinClientSettings =
-            new LambdaClientSettings(new EmptyEnv(), timeRetriever);
+        var yellinClientSettings = new LambdaClientSettings(new EmptyEnv(), timeRetriever);
 
-        var kuduClientSettings =
-            new LambdaClientSettings(new EmptyEnv(), timeRetriever);
+        var kuduClientSettings = new LambdaClientSettings(new EmptyEnv(), timeRetriever);
 
         yellinHandler = new YellinLambdaHandler(DefaultYellin.create(
-            s3Accessor,
-            yellinClientSettings.time(),
-            taninimSettings.sessionDuration(),
-            taninimSettings.leaseDuration(),
-            FB_AUTHENTICATOR
-        ));
+                s3Accessor,
+                yellinClientSettings.time(),
+                taninimSettings.sessionDuration(),
+                taninimSettings.leaseDuration(),
+                FB_AUTHENTICATOR));
 
         kuduHandler = new KuduLambdaHandler(Kudu.create(kuduClientSettings, taninimSettings, () -> s3Accessor));
 
@@ -163,10 +139,8 @@ class Lambdas2Test {
         assertThat(auth1.trackUUIDs()).isNullOrEmpty();
 
         var response = ok(lease(Hash.from(auth1.token()), album2).join());
-        var leasesActivation =
-            LeasesActivationRW.INSTANCE.stringReader().read(response.body());
-        assertThat(leasesActivation.trackUUIDs())
-            .containsExactly(track2a.digest(), track2b.digest(), track2c.digest());
+        var leasesActivation = LeasesActivationRW.INSTANCE.stringReader().read(response.body());
+        assertThat(leasesActivation.trackUUIDs()).containsExactly(track2a.digest(), track2b.digest(), track2c.digest());
     }
 
     @Test
@@ -179,15 +153,10 @@ class Lambdas2Test {
         var leaseResponse1 = ok(lease(token, album2).join());
         var leaseResponse2 = ok(lease(token, album1).join());
 
-        var leasesActivation = LeasesActivationRW.INSTANCE.stringReader()
-            .read(leaseResponse2.body());
-        assertThat(leasesActivation.trackUUIDs()).containsExactlyInAnyOrder(
-            track1a.digest(),
-            track1b.digest(),
-            track2a.digest(),
-            track2b.digest(),
-            track2c.digest()
-        );
+        var leasesActivation = LeasesActivationRW.INSTANCE.stringReader().read(leaseResponse2.body());
+        assertThat(leasesActivation.trackUUIDs())
+                .containsExactlyInAnyOrder(
+                        track1a.digest(), track1b.digest(), track2a.digest(), track2b.digest(), track2c.digest());
     }
 
     @Test
@@ -237,16 +206,16 @@ class Lambdas2Test {
         ok(release(token, album2).join());
 
         assertThat(audioStream(token, track1a, "bytes=0-15").join().statusCode())
-            .isEqualTo(206);
+                .isEqualTo(206);
         assertThat(audioStream(token, track2a, "bytes=0-15").join().statusCode())
-            .isEqualTo(401);
+                .isEqualTo(401);
 
         ok(release(token, album1).join());
 
         assertThat(audioStream(token, track1a, "bytes=100-200").join().statusCode())
-            .isEqualTo(401);
+                .isEqualTo(401);
         assertThat(audioStream(token, track2a, "bytes=100-200").join().statusCode())
-            .isEqualTo(401);
+                .isEqualTo(401);
     }
 
     @Test
@@ -259,16 +228,18 @@ class Lambdas2Test {
         ok(lease(token, album2).join());
         ok(lease(token, album1).join());
 
-        IntStream.range(0, 128).mapToObj(i -> {
-                var start = i * 2;
-                var end = start + 1;
-                return audioStream(token, track1a, "bytes=" + start + "-" + end);
-            })
-            .forEach(action -> {
-                var response = action.join();
-                assertThat(response.statusCode()).isEqualTo(206);
-                assertThat(response.headers().firstValueAsLong("Content-Length")).hasValue(2L);
-            });
+        IntStream.range(0, 128)
+                .mapToObj(i -> {
+                    var start = i * 2;
+                    var end = start + 1;
+                    return audioStream(token, track1a, "bytes=" + start + "-" + end);
+                })
+                .forEach(action -> {
+                    var response = action.join();
+                    assertThat(response.statusCode()).isEqualTo(206);
+                    assertThat(response.headers().firstValueAsLong("Content-Length"))
+                            .hasValue(2L);
+                });
     }
 
     @Test
@@ -316,10 +287,7 @@ class Lambdas2Test {
         var auth1 = leasesActivation(authResponse.body());
         assertThat(auth1.trackUUIDs()).isNullOrEmpty();
 
-        var leaseResponse = ok(lease(
-            Hash.from(auth1.token()),
-            album2
-        ).join());
+        var leaseResponse = ok(lease(Hash.from(auth1.token()), album2).join());
 
         var authResponse2 = authAs(userId).join();
         var auth2 = leasesActivation(authResponse2.body());
@@ -332,10 +300,7 @@ class Lambdas2Test {
         var authResponse = authAs(userId).join();
         var auth1 = leasesActivation(authResponse.body());
 
-        var leaseResponse = ok(lease(
-            Hash.from(auth1.token()),
-            album2
-        ).join());
+        var leaseResponse = ok(lease(Hash.from(auth1.token()), album2).join());
 
         passTime(Duration.ofHours(6));
 
@@ -350,17 +315,11 @@ class Lambdas2Test {
         var authResponse1 = authAs(userId).join();
         var auth1 = leasesActivation(authResponse1.body());
 
-        var leaseResponse = ok(lease(
-            Hash.from(auth1.token()),
-            album2
-        ).join());
+        var leaseResponse = ok(lease(Hash.from(auth1.token()), album2).join());
 
         passTime(Duration.ofDays(1));
 
-        var tooLateLeaseResponse = lease(
-            Hash.from(auth1.token()),
-            album2
-        ).join();
+        var tooLateLeaseResponse = lease(Hash.from(auth1.token()), album2).join();
         assertThat(tooLateLeaseResponse.statusCode()).isEqualTo(400);
 
         var authResponse2 = authAs(userId).join();
@@ -368,10 +327,7 @@ class Lambdas2Test {
         assertThat(auth2.token()).isNotEqualTo(auth1.token());
         assertThat(auth2.trackUUIDs()).isNullOrEmpty();
 
-        var renewedLeaseResponse = ok(lease(
-            Hash.from(auth2.token()),
-            album1
-        ).join());
+        var renewedLeaseResponse = ok(lease(Hash.from(auth2.token()), album1).join());
 
         var reauthResponse = leasesActivation(renewedLeaseResponse.body());
         assertThat(reauthResponse.trackUUIDs()).containsExactly(track1a.digest(), track1b.digest());
@@ -389,17 +345,12 @@ class Lambdas2Test {
         return yellinReqs.path("/auth").execute("POST", extAuthResponse(id));
     }
 
-    private CompletableFuture<HttpResponse<String>> audioStream(
-        Hash<K128> token,
-        Hash<K128> track,
-        String range
-    ) {
+    private CompletableFuture<HttpResponse<String>> audioStream(Hash<K128> token, Hash<K128> track, String range) {
         var headers = Optional.ofNullable(range)
-            .map(header -> Map.of("Range", header)).orElseGet(
-                Collections::emptyMap);
+                .map(header -> Map.of("Range", header))
+                .orElseGet(Collections::emptyMap);
         var formatted = "/audio/%1$s.m4a?t=%2$s".formatted(track.digest(), token.digest());
-        return kuduReqs.path(formatted)
-            .get(headers);
+        return kuduReqs.path(formatted).get(headers);
     }
 
     private void putRandomBytes(String file) {
@@ -413,10 +364,8 @@ class Lambdas2Test {
     }
 
     private void put(String file, BinaryWritable id) {
-        try (
-            var boas = new ByteArrayOutputStream();
-            var dos = new DataOutputStream(boas)
-        ) {
+        try (var boas = new ByteArrayOutputStream();
+                var dos = new DataOutputStream(boas)) {
             id.writeTo(dos);
             dos.close();
             s3Accessor.put(file, boas.toByteArray());
@@ -426,16 +375,13 @@ class Lambdas2Test {
     }
 
     private CompletableFuture<HttpResponse<String>> lease(String method, Hash<K128> token, Hash<K128> album) {
-        return yellinReqs.path("/lease").execute(
-            method,
-            LEASES_DATA_WRITER.write(
-                new LeasesData(
-                    userId,
-                    token.digest(),
-                    album.digest()
-                )
-            ).toString()
-        );
+        return yellinReqs
+                .path("/lease")
+                .execute(
+                        method,
+                        LEASES_DATA_WRITER
+                                .write(new LeasesData(userId, token.digest(), album.digest()))
+                                .toString());
     }
 
     private void setTime(Instant time) {
@@ -466,12 +412,12 @@ class Lambdas2Test {
 
     private static final String userId = HashKind.K128.random().digest();
 
-    private static final Authenticator FB_AUTHENTICATOR = authResponse ->
-        Optional.of(new ExtUser("dave", authResponse.userID()));
+    private static final Authenticator FB_AUTHENTICATOR =
+            authResponse -> Optional.of(new ExtUser("dave", authResponse.userID()));
 
     private static final String idsJson =
-        //language=json
-        """
+            // language=json
+            """
             {
               "acl": [
                 {
@@ -482,8 +428,8 @@ class Lambdas2Test {
             """.formatted(userId);
 
     private static final String mediasJson =
-        //language=json
-        """
+            // language=json
+            """
             [
               {
                 "uuid": "%s",
@@ -693,17 +639,16 @@ class Lambdas2Test {
               }
             ]
             """.formatted(
-            album1.digest(),
-            track1a.digest(),
-            track2a.digest(),
-            album2.digest(),
-            track2a.digest(),
-            track2b.digest(),
-            track2c.digest()
-        );
+                            album1.digest(),
+                            track1a.digest(),
+                            track2a.digest(),
+                            album2.digest(),
+                            track2a.digest(),
+                            track2b.digest(),
+                            track2c.digest());
 
     private static final JsonWriter<String, LeasesData, StringBuilder> LEASES_DATA_WRITER =
-        LeasesDataRW.INSTANCE.stringWriter();
+            LeasesDataRW.INSTANCE.stringWriter();
 
     private static final int TRANSFER_SIZE = 8;
 
@@ -729,16 +674,17 @@ class Lambdas2Test {
     }
 
     private static String extAuthResponse(String userId) {
-        var expirationTime =
-            BigInteger.valueOf(Instant.now().getEpochSecond())
+        var expirationTime = BigInteger.valueOf(Instant.now().getEpochSecond())
                 .add(BigInteger.valueOf(Duration.ofHours(1).getSeconds()));
-        return ExtAuthResponseRW.INSTANCE.stringWriter().write(new ExtAuthResponse(
-            userId,
-            HashKind.K128.random().digest(),
-            HashKind.K128.random().digest(),
-            Duration.ofHours(1),
-            expirationTime
-        )).toString();
+        return ExtAuthResponseRW.INSTANCE
+                .stringWriter()
+                .write(new ExtAuthResponse(
+                        userId,
+                        HashKind.K128.random().digest(),
+                        HashKind.K128.random().digest(),
+                        Duration.ofHours(1),
+                        expirationTime))
+                .toString();
     }
 
     private static void close(Closeable lambda) {

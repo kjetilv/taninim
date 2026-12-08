@@ -1,8 +1,8 @@
 package taninim.music;
 
-import module java.base;
-
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
 
 public record LeasePeriod(Instant start, Duration duration) {
 
@@ -23,8 +23,7 @@ public record LeasePeriod(Instant start, Duration duration) {
     }
 
     public LeasePeriod capTo(Duration duration) {
-        return starting(start)
-            .ofLength(cappedDuration(requireNonNull(duration, "duration")));
+        return starting(start).ofLength(cappedDuration(requireNonNull(duration, "duration")));
     }
 
     public long epochHour() {
@@ -45,9 +44,8 @@ public record LeasePeriod(Instant start, Duration duration) {
 
     private Duration cappedDuration(Duration limit) {
         return Optional.ofNullable(duration)
-            .flatMap(wanted ->
-                earliest(limit, wanted))
-            .orElse(limit);
+                .flatMap(wanted -> earliest(limit, wanted))
+                .orElse(limit);
     }
 
     private static final long SECONDS_PR_HOUR = Duration.ofHours(1).toSeconds();
