@@ -15,7 +15,6 @@ import taninim.auth.Authed.Failed;
 import taninim.auth.Authed.OK;
 
 public final class KuduLambdaHandler extends LambdaHandlerSupport {
-
     private final Kudu kudu;
 
     public KuduLambdaHandler(Kudu kudu) {
@@ -48,7 +47,6 @@ public final class KuduLambdaHandler extends LambdaHandlerSupport {
     }
 
     private static final int PARTIAL_RESULT = 206;
-
     private static final long DEFAULT_START_RANGE = 1_024L;
 
     private static Optional<TrackRange> trackRange(LambdaPayload payload, Hash<K128> token) {

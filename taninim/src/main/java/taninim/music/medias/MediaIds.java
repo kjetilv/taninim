@@ -10,7 +10,6 @@ import com.github.kjetilv.uplift.kernel.io.BytesIO;
 import taninim.util.Maps;
 
 public record MediaIds(List<AlbumTrackIds> albumTrackIds) implements BinaryWritable {
-
     public static MediaIds from(DataInput input) {
         try {
             var albumTrackIds = IntStream.range(0, input.readInt())

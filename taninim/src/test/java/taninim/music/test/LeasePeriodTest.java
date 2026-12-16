@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import taninim.music.LeasePeriod;
 
 class LeasePeriodTest {
-
     @Test
     void should_accept_cap() {
         var length = new LeasePeriod(Instant.EPOCH, Duration.ofHours(4))

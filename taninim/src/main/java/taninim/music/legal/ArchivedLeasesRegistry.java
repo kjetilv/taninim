@@ -9,10 +9,14 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import taninim.auth.Authed;
-import taninim.music.*;
+import taninim.music.ArchivedRecord;
+import taninim.music.Archives;
+import taninim.music.LeasePeriod;
+import taninim.music.Leases;
+import taninim.music.LeasesPath;
+import taninim.music.LeasesRegistry;
 
 public final class ArchivedLeasesRegistry implements LeasesRegistry {
-
     private static final Logger log = LoggerFactory.getLogger(ArchivedLeasesRegistry.class);
 
     public static LeasesRegistry create(Archives archives, Duration leaseDuration, InstantSource time) {
@@ -20,9 +24,7 @@ public final class ArchivedLeasesRegistry implements LeasesRegistry {
     }
 
     private final Duration leaseDuration;
-
     private final InstantSource time;
-
     private final Archives archives;
 
     private ArchivedLeasesRegistry(Archives archives, Duration leaseDuration, InstantSource time) {
@@ -94,9 +96,7 @@ public final class ArchivedLeasesRegistry implements LeasesRegistry {
     }
 
     private static final String LEASE_PREFIX = "lease-";
-
     private static final String LEASE_SUFFIX = ".lease.txt";
-
     private static final Comparator<String> BY_EPOCH_HOUR = Comparator.comparing(ArchivedLeasesRegistry::epochHour);
 
     private static ArchivedRecord recordOf(LeasesPath leasesPath) {

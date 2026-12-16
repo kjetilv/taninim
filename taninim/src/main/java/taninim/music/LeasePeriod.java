@@ -5,7 +5,6 @@ import static java.util.Objects.requireNonNull;
 import module java.base;
 
 public record LeasePeriod(Instant start, Duration duration) {
-
     public static LeasePeriod starting(Instant start) {
         return new LeasePeriod(start);
     }

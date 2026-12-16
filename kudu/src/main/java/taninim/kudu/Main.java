@@ -14,7 +14,6 @@ import com.github.kjetilv.uplift.s3.S3AccessorFactory;
 import taninim.TaninimSettings;
 
 public final class Main {
-
     static void main() {
 
         var env = Env.actual();

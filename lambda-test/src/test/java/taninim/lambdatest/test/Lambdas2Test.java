@@ -34,28 +34,24 @@ import taninim.kudu.Kudu;
 import taninim.kudu.KuduLambdaHandler;
 import taninim.music.medias.AlbumTrackIds;
 import taninim.music.medias.MediaIds;
-import taninim.yellin.*;
+import taninim.yellin.DefaultYellin;
+import taninim.yellin.LeasesActivation;
+import taninim.yellin.LeasesActivationRW;
+import taninim.yellin.LeasesData;
+import taninim.yellin.LeasesDataRW;
+import taninim.yellin.YellinLambdaHandler;
 
 @SuppressWarnings({"MagicNumber", "SameParameterValue", "FieldCanBeLocal", "WeakerAccess", "unused"})
 // @Timeout(3)
 class Lambdas2Test {
-
     private Map<String, S3Data> s3 = new ConcurrentHashMap<>();
-
     private AtomicReference<Instant> time = new AtomicReference<>();
-
     private S3Accessor s3Accessor;
-
     private LambdaHandler kuduHandler;
-
     private LambdaHandler yellinHandler;
-
     private LambdaHarness yellinHarness;
-
     private LambdaHarness kuduHarness;
-
     private Reqs yellinReqs;
-
     private Reqs kuduReqs;
 
     @BeforeEach
@@ -397,24 +393,15 @@ class Lambdas2Test {
     }
 
     private static final Hash<K128> album1 = HashKind.K128.random();
-
     private static final Hash<K128> track1a = HashKind.K128.random();
-
     private static final Hash<K128> track1b = HashKind.K128.random();
-
     private static final Hash<K128> album2 = HashKind.K128.random();
-
     private static final Hash<K128> track2a = HashKind.K128.random();
-
     private static final Hash<K128> track2b = HashKind.K128.random();
-
     private static final Hash<K128> track2c = HashKind.K128.random();
-
     private static final String userId = HashKind.K128.random().digest();
-
     private static final Authenticator FB_AUTHENTICATOR =
             authResponse -> Optional.of(new ExtUser("dave", authResponse.userID()));
-
     private static final String idsJson =
             // language=json
             """
@@ -426,7 +413,6 @@ class Lambdas2Test {
               ]
             }
             """.formatted(userId);
-
     private static final String mediasJson =
             // language=json
             """
@@ -646,10 +632,8 @@ class Lambdas2Test {
                             track2a.digest(),
                             track2b.digest(),
                             track2c.digest());
-
     private static final JsonWriter<String, LeasesData, StringBuilder> LEASES_DATA_WRITER =
             LeasesDataRW.INSTANCE.stringWriter();
-
     private static final int TRANSFER_SIZE = 8;
 
     static {

@@ -5,7 +5,6 @@ import module taninim.fb;
 import module taninim.taninim;
 
 public interface Yellin {
-
     Authed<LeasesActivation> currentLease(ExtAuthResponse extAuthResponse);
 
     Authed<LeasesActivation> createLease(ExtAuthResponse extAuthResponse);

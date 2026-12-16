@@ -13,7 +13,6 @@ import taninim.fb.ExtAuthResponse;
 import taninim.fb.ExtAuthResponseRW;
 
 public final class YellinLambdaHandler extends LambdaHandlerSupport {
-
     private final Yellin yellin;
 
     public YellinLambdaHandler(Yellin yellin) {
@@ -60,7 +59,6 @@ public final class YellinLambdaHandler extends LambdaHandlerSupport {
 
     private static final JsonWriter<byte[], LeasesActivation, ByteArrayOutputStream> LEASES_WRITER =
             LeasesActivationRW.INSTANCE.bytesWriter();
-
     private static final JsonReader<String, ExtAuthResponse> RESPONSE_JSON_READER =
             ExtAuthResponseRW.INSTANCE.stringReader();
 

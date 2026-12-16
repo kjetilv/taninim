@@ -10,7 +10,6 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 public record ArchivedRecord(String path, List<String> contents, int length) {
-
     public ArchivedRecord(String path, List<String> contents) {
         this(path, contents, -1);
     }

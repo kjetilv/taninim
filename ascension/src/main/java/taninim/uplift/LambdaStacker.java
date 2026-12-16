@@ -1,20 +1,27 @@
 package taninim.uplift;
 
 import static software.amazon.awscdk.services.lambda.Architecture.ARM_64;
-import static software.amazon.awscdk.services.lambda.HttpMethod.*;
+import static software.amazon.awscdk.services.lambda.HttpMethod.DELETE;
+import static software.amazon.awscdk.services.lambda.HttpMethod.GET;
+import static software.amazon.awscdk.services.lambda.HttpMethod.POST;
 
 import module java.base;
 
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Stack;
-import software.amazon.awscdk.services.lambda.*;
+import software.amazon.awscdk.services.lambda.Code;
+import software.amazon.awscdk.services.lambda.Function;
+import software.amazon.awscdk.services.lambda.FunctionUrl;
+import software.amazon.awscdk.services.lambda.FunctionUrlAuthType;
+import software.amazon.awscdk.services.lambda.FunctionUrlCorsOptions;
+import software.amazon.awscdk.services.lambda.HttpMethod;
+import software.amazon.awscdk.services.lambda.IFunction;
 import software.amazon.awscdk.services.lambda.Runtime;
 import software.amazon.awscdk.services.s3.Bucket;
 import software.amazon.awscdk.services.s3.IBucket;
 
 @SuppressWarnings({"unused", "MagicNumber"})
 public class LambdaStacker implements Consumer<Stack> {
-
     public static final String BUCKET_PROPERTY = "taninimBucket";
 
     @Override
@@ -25,7 +32,6 @@ public class LambdaStacker implements Consumer<Stack> {
     }
 
     private static final String FB_SEC = "fbSec";
-
     private static final String BUCKET_ENV_VAR = "TANINIM_BUCKET";
 
     private static void stackYellin(Stack stack, IBucket taninimBucket) {

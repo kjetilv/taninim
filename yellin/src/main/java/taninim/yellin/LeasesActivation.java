@@ -7,7 +7,6 @@ import module uplift.json.anno;
 
 @JsonRecord
 public record LeasesActivation(String name, String userId, String token, List<String> trackUUIDs, Instant expiry) {
-
     public LeasesActivation(String name, String userId, List<String> trackUUIDs, Instant expiry) {
         this(name, userId, null, trackUUIDs, expiry);
     }

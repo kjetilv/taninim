@@ -20,7 +20,6 @@ import taninim.kudu.KuduLambdaHandler;
 import taninim.util.VirtualRun;
 
 public final class LocalLambdaKudu {
-
     @SuppressWarnings("unused")
     private static final Logger logger = initializeAndGet("localLambdaKudu", LogLevel.DEBUG);
 

@@ -14,7 +14,11 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.kernel.io.BinaryWritable;
 import com.github.kjetilv.uplift.kernel.io.Range;
 import com.github.kjetilv.uplift.s3.S3Accessor;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import taninim.auth.Authed;
 import taninim.fb.Authenticator;
 import taninim.fb.ExtAuthResponse;
@@ -30,34 +34,26 @@ import taninim.music.legal.S3Archives;
 import taninim.music.medias.AlbumTrackIds;
 import taninim.music.medias.MediaIds;
 import taninim.music.medias.MediaLibrary;
-import taninim.yellin.*;
+import taninim.yellin.DefaultYellin;
+import taninim.yellin.LeasesActivation;
+import taninim.yellin.LeasesData;
+import taninim.yellin.LeasesRequest;
+import taninim.yellin.Yellin;
 
 @Timeout(3)
 @SuppressWarnings("MagicNumber")
 class LambdasTest {
-
     private final Duration sessionDuration = Duration.ofDays(1);
-
     private final Duration leaseDuration = Duration.ofHours(1);
-
     private final AtomicReference<Instant> time = new AtomicReference<>(Instant.EPOCH);
-
     private final Hash<K128> album1 = K128.random();
-
     private final Hash<K128> track1a = K128.random();
-
     private final Hash<K128> track1b = K128.random();
-
     private final Hash<K128> album2 = K128.random();
-
     private final Hash<K128> track2a = K128.random();
-
     private final Hash<K128> track2b = K128.random();
-
     private final Hash<K128> track2c = K128.random();
-
     private final String userId = K128.random().digest();
-
     private final String idsJson = """
         {
           "acl": [
@@ -67,17 +63,11 @@ class LambdasTest {
           ]
         }
         """.formatted(userId);
-
     private final Map<String, S3Data> s3 = new ConcurrentHashMap<>();
-
     private S3Accessor s3Accessor;
-
     private Archives archives;
-
     private Yellin yellin;
-
     private Kudu kudu;
-
     private MediaLibrary mediaLibrary;
 
     void initLibrary() {
@@ -176,7 +166,6 @@ class LambdasTest {
     @SuppressWarnings("unused")
     @Nested
     class TimedWithLibrary {
-
         @BeforeEach
         void setup() {
             time(Instant.EPOCH);
@@ -291,7 +280,6 @@ class LambdasTest {
 
     @Nested
     class Untimed {
-
         @BeforeEach
         void setupDispatcher() {
             LambdasTest.this.setupDispatcher(sessionDuration, leaseDuration);
@@ -324,7 +312,6 @@ class LambdasTest {
 
         @Nested
         class WithLibrary {
-
             @BeforeEach
             void setup() {
                 initLibrary();

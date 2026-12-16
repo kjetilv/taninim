@@ -7,7 +7,6 @@ import taninim.music.medias.UserAuth;
 import taninim.music.medias.UserRequest;
 
 public interface Authorizer {
-
     Authed<UserAuth> login(String userId, boolean createSession);
 
     Authed<UserAuth> authorize(UserRequest requested);

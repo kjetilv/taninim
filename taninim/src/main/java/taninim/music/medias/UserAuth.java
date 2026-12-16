@@ -1,7 +1,13 @@
 package taninim.music.medias;
 
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
-import static com.github.kjetilv.uplift.kernel.io.BytesIO.*;
+import static com.github.kjetilv.uplift.kernel.io.BytesIO.readInstant;
+import static com.github.kjetilv.uplift.kernel.io.BytesIO.readString;
+import static com.github.kjetilv.uplift.kernel.io.BytesIO.writeEpoch;
+import static com.github.kjetilv.uplift.kernel.io.BytesIO.writeHash128;
+import static com.github.kjetilv.uplift.kernel.io.BytesIO.writeInstant;
+import static com.github.kjetilv.uplift.kernel.io.BytesIO.writeString;
+import static com.github.kjetilv.uplift.kernel.io.BytesIO.writeWritables;
 import static java.util.Objects.requireNonNull;
 
 import module java.base;
@@ -12,7 +18,6 @@ import taninim.util.Maps;
 
 public record UserAuth(String userId, Instant expiry, Hash<K128> token, List<AlbumLease> albumLeases)
         implements BinaryWritable, Comparable<UserAuth> {
-
     static UserAuth from(DataInput input) {
         try {
             var userId = readString(input);
@@ -117,7 +122,6 @@ public record UserAuth(String userId, Instant expiry, Hash<K128> token, List<Alb
     }
 
     public record AlbumLease(Hash<K128> albumId, Instant expiry) implements BinaryWritable {
-
         public AlbumLease(Hash<K128> albumId, Instant expiry) {
             this.albumId = requireNonNull(albumId, "albumId");
             this.expiry = requireNonNull(expiry, "expiry");

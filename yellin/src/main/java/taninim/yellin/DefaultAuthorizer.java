@@ -12,7 +12,6 @@ import taninim.music.medias.UserAuths;
 import taninim.music.medias.UserRequest;
 
 final class DefaultAuthorizer implements Authorizer {
-
     static Authorizer create(
             Supplier<UserAuths> authIds,
             Consumer<UserAuths> updateAuthIds,
@@ -23,13 +22,9 @@ final class DefaultAuthorizer implements Authorizer {
     }
 
     private final Supplier<UserAuths> authIds;
-
     private final Consumer<UserAuths> updateAuthIds;
-
     private final Duration sessionDuration;
-
     private final Duration leaseDuration;
-
     private final InstantSource time;
 
     private DefaultAuthorizer(

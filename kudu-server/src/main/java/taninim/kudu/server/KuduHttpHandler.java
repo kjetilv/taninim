@@ -10,7 +10,6 @@ import taninim.kudu.Kudu;
 import taninim.kudu.TrackRange;
 
 public final class KuduHttpHandler implements HttpHandler {
-
     private final Kudu kudu;
 
     public KuduHttpHandler(Kudu kudu) {

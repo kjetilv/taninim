@@ -4,7 +4,6 @@ import module java.base;
 
 @SuppressWarnings("unused")
 public sealed interface Authed<T> {
-
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     static <T> Authed<T> resolve(Optional<T> optional) {
         return resolveOr(optional, null);
@@ -72,7 +71,6 @@ public sealed interface Authed<T> {
     }
 
     record OK<T>(T value) implements Authed<T> {
-
         public OK {
             Objects.requireNonNull(value, "value");
         }

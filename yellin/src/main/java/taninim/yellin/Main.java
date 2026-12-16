@@ -15,7 +15,6 @@ import taninim.fb.Authenticator;
 import taninim.fb.DefaultFbAuthenticator;
 
 public final class Main {
-
     static void main() {
 
         var env = Env.actual();

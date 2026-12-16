@@ -11,7 +11,6 @@ public record ExtAuthResponse(
         String signedRequest,
         Duration expiresIn,
         BigInteger data_access_expiration_time) {
-
     @Override
     public String toString() {
         return getClass().getSimpleName() + "[" + userID + "]";

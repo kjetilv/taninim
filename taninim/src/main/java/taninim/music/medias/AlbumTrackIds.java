@@ -10,7 +10,6 @@ import com.github.kjetilv.uplift.kernel.io.BinaryWritable;
 import com.github.kjetilv.uplift.kernel.io.BytesIO;
 
 public record AlbumTrackIds(Hash<K128> title, List<Hash<K128>> tracks) implements BinaryWritable {
-
     static AlbumTrackIds from(DataInput input) {
         try {
             var title = K128.from(input);

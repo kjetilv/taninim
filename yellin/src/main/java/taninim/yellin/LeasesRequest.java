@@ -9,7 +9,6 @@ import module java.base;
 import com.github.kjetilv.uplift.json.JsonReader;
 
 public record LeasesRequest(Operation operation, LeasesData leasesData) {
-
     public static LeasesRequest acquire(String body) {
         return new LeasesRequest(ACQUIRE, LEASES_DATA_READER.read(body));
     }

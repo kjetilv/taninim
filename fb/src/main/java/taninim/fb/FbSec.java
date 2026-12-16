@@ -3,7 +3,6 @@ package taninim.fb;
 import module java.base;
 
 public final class FbSec {
-
     public static Supplier<char[]> secretsProvider() {
         return () -> {
             var fbSec = System.getProperty(FB_SEC);

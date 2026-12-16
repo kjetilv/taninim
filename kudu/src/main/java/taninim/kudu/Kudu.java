@@ -17,7 +17,6 @@ import taninim.music.legal.S3Archives;
 import taninim.music.medias.MediaLibrary;
 
 public interface Kudu {
-
     static Kudu create(
             LambdaClientSettings clientSettings, TaninimSettings taninimSettings, S3AccessorFactory s3AccessorFactory) {
         var s3Accessor = s3AccessorFactory.create();

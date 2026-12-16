@@ -12,9 +12,7 @@ import taninim.auth.Authed;
 
 @SuppressWarnings("LoggingSimilarMessage")
 public class YellinHttpHandler implements HttpHandler {
-
     private static final Logger log = LoggerFactory.getLogger(YellinHttpHandler.class);
-
     private final Yellin yellin;
 
     public YellinHttpHandler(Yellin yellin) {

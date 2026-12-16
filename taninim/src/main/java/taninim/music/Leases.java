@@ -9,7 +9,6 @@ import com.github.kjetilv.uplift.hash.HashKind.K128;
 import taninim.util.Maps;
 
 public record Leases(Hash<K128> token, List<Lease> leases) {
-
     public Leases(Hash<K128> token) {
         this(token, null);
     }
@@ -62,7 +61,6 @@ public record Leases(Hash<K128> token, List<Lease> leases) {
     }
 
     public record Lease(Hash<K128> track, Instant lapse) {
-
         public Lease {
             requireNonNull(track, "track");
             requireNonNull(lapse, "lapse");

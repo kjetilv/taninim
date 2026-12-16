@@ -13,7 +13,6 @@ import taninim.server.AbstractServer;
 import taninim.yellin.DefaultYellin;
 
 final class YellinServer extends AbstractServer {
-
     private static final Logger log = LoggerFactory.getLogger(YellinServer.class);
 
     static void main(String[] args) {

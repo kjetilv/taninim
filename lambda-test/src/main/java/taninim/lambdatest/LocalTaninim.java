@@ -26,7 +26,6 @@ import taninim.yellin.DefaultYellin;
 import taninim.yellin.YellinLambdaHandler;
 
 public final class LocalTaninim {
-
     private static final Logger logger = Flogs.initializeAndGet("LocalTaninim", INFO, new BriefLogEntryFormatter());
 
     @SuppressWarnings("resource")
@@ -77,11 +76,8 @@ public final class LocalTaninim {
     private LocalTaninim() {}
 
     private static final int K = 1_024;
-
     private static final Duration ONE_DAY = Duration.ofDays(1);
-
     private static final Duration FOUR_HOURS = Duration.ofHours(4);
-
     private static final Env ENV = Env.actual();
 
     static {

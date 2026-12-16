@@ -15,7 +15,6 @@ import taninim.fb.ExtAuthResponse;
 import taninim.fb.ExtUser;
 
 public final class DefaultYellin implements Yellin {
-
     public static Yellin create(
             S3Accessor s3Accessor,
             InstantSource time,
@@ -49,15 +48,10 @@ public final class DefaultYellin implements Yellin {
     }
 
     private final Authenticator authenticator;
-
     private final Authorizer authorizer;
-
     private final LeasesRegistry leasesRegistry;
-
     private final Supplier<MediaIds> mediaIds;
-
     private final Duration leaseTime;
-
     private final InstantSource time;
 
     private DefaultYellin(
@@ -188,7 +182,6 @@ public final class DefaultYellin implements Yellin {
     }
 
     private static final Json JSON = Json.instance();
-
     private static final TemporalAmount REFRESH_INTERVAL = Duration.ofHours(1);
 
     private static List<Hash<K128>> trackUuids(LeasesActivation activation) {

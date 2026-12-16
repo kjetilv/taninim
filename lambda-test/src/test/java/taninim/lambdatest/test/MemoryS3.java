@@ -10,7 +10,6 @@ import taninim.music.medias.MediaIds;
 import taninim.music.medias.UserAuths;
 
 public record MemoryS3(Map<String, S3Data> s3, InstantSource time) implements S3Accessor {
-
     private static final Logger log = LoggerFactory.getLogger(MemoryS3.class);
 
     @Override

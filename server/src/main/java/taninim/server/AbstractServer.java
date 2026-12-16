@@ -7,9 +7,7 @@ import com.github.kjetilv.uplift.s3.S3Accessor;
 import com.github.kjetilv.uplift.util.Virtuals;
 
 public abstract class AbstractServer {
-
     private final Parameters parameters;
-
     private final S3Accessor s3Accessor;
 
     protected AbstractServer(String name, String... args) {

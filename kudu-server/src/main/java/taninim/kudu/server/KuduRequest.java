@@ -12,13 +12,9 @@ import org.slf4j.LoggerFactory;
 import taninim.kudu.Track;
 
 public sealed interface KuduRequest {
-
     Logger log = LoggerFactory.getLogger(KuduRequest.class);
-
     KuduRequest PREFLIGHT_REQ = new Preflight();
-
     KuduRequest HEALTH_REQ = new Health();
-
     MemorySegment RANGE = MemorySegment.ofArray("range".getBytes(StandardCharsets.UTF_8));
 
     static Optional<? extends KuduRequest> from(HttpReq httpReq) {

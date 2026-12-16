@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public record VirtualRun(String name, Runnable runnable) {
-
     private static final Logger log = LoggerFactory.getLogger(VirtualRun.class);
 
     public static void join(String name, Runnable runnable) {

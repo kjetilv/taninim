@@ -11,7 +11,6 @@ import taninim.music.aural.Chunk;
 import taninim.music.medias.MediaLibrary;
 
 public final class CloudMediaLibrary implements MediaLibrary {
-
     private static final Logger log = LoggerFactory.getLogger(CloudMediaLibrary.class);
 
     public static MediaLibrary create(S3Accessor s3, InstantSource time) {
@@ -19,11 +18,8 @@ public final class CloudMediaLibrary implements MediaLibrary {
     }
 
     private final Map<String, Cached<Map<String, S3Accessor.RemoteInfo>>> infos = new ConcurrentHashMap<>();
-
     private final Map<String, Cached<byte[]>> fileCache = new ConcurrentHashMap<>();
-
     private final S3Accessor s3;
-
     private final InstantSource time;
 
     public CloudMediaLibrary(S3Accessor s3, InstantSource time) {
@@ -133,7 +129,6 @@ public final class CloudMediaLibrary implements MediaLibrary {
     }
 
     private record Cached<T>(Instant time, T data) {
-
         private boolean outdatedAt(Instant lastValidTime) {
             return lastValidTime != null && time().isAfter(lastValidTime);
         }

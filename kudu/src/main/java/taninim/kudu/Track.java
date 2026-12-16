@@ -9,7 +9,6 @@ import module java.base;
 import com.github.kjetilv.uplift.hash.Hash;
 
 public record Track(Hash<K128> trackUUID, Format format) {
-
     public static Optional<Track> parse(String audioFile) {
         return format(audioFile).map(format -> {
             var endIndex = audioFile.length() - format.tail();
@@ -44,7 +43,6 @@ public record Track(Hash<K128> trackUUID, Format format) {
     public enum Format {
         FLAC,
         M4A;
-
         private final String suffix;
 
         Format() {

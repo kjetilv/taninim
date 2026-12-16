@@ -13,7 +13,6 @@ import taninim.music.legal.S3Archives;
 import taninim.music.medias.UserAuths;
 
 public final class ListLeases {
-
     @SuppressWarnings("UseOfSystemOutOrSystemErr")
     static void main(String[] args) {
 
@@ -70,9 +69,7 @@ public final class ListLeases {
     private ListLeases() {}
 
     private static final long SECONDS_PER_HOUR = Duration.ofHours(1).toSeconds();
-
     private static final String LEASE_PREFIX = "lease-";
-
     private static final DateTimeFormatter DAY_HOUR = DateTimeFormatter.ofPattern("HH @ MMM dd", Locale.ROOT);
 
     static {

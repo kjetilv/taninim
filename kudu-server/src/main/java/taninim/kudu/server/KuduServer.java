@@ -13,7 +13,6 @@ import taninim.music.legal.S3Archives;
 import taninim.server.AbstractServer;
 
 final class KuduServer extends AbstractServer {
-
     private static final Logger log = LoggerFactory.getLogger(KuduServer.class);
 
     static void main(String[] args) {

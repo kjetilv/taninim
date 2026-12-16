@@ -3,7 +3,6 @@ package taninim.music;
 import module java.base;
 
 public interface Archives {
-
     void storeRecord(ArchivedRecord archivedRecord);
 
     Optional<ArchivedRecord> retrieveRecord(String path);

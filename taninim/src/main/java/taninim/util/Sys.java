@@ -8,9 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class Sys {
-
     private static final Logger log = LoggerFactory.getLogger(Sys.class);
-
     public static final Instant START_INSTANT =
             Instant.ofEpochMilli(ManagementFactory.getRuntimeMXBean().getStartTime());
 

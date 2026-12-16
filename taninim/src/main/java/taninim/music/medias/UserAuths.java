@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.kernel.io.BytesIO;
 import taninim.util.Maps;
 
 public record UserAuths(List<UserAuth> auths) implements BinaryWritable {
-
     public static UserAuths from(DataInput input) {
         int count;
         try {

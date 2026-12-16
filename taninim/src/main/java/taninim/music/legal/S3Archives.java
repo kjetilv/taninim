@@ -9,7 +9,6 @@ import taninim.music.ArchivedRecord;
 import taninim.music.Archives;
 
 public final class S3Archives implements Archives {
-
     public static Archives create(S3Accessor s3) {
         return new S3Archives(s3);
     }

@@ -9,7 +9,6 @@ import module taninim.yellin;
 import module uplift.synchttp;
 
 sealed interface YellinRequest {
-
     static Optional<? extends YellinRequest> from(HttpReq httpReq) {
         var requestLine = httpReq.reqLine();
         var body = httpReq.body();
@@ -51,7 +50,6 @@ sealed interface YellinRequest {
     record Health() implements YellinRequest {}
 
     record Lease(LeasesRequest request) implements YellinRequest {
-
         @Override
         public String toString() {
             return getClass().getSimpleName() + "[" + request + "]";
@@ -59,7 +57,6 @@ sealed interface YellinRequest {
     }
 
     record Auth(ExtAuthResponse response) implements YellinRequest {
-
         @Override
         public String toString() {
             return getClass().getSimpleName() + "[" + response + "]";

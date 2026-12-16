@@ -7,7 +7,6 @@ import taninim.auth.Authed;
 
 @SuppressWarnings("unused")
 public record Chunk(String format, long start, long end, long totalSize) {
-
     public static Authed<Chunk> create(Range range, String format, long transferSize) {
         if (range.length() == null) {
             throw new IllegalStateException("Cannot compute chunk, missing length: " + range);

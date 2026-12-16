@@ -6,7 +6,6 @@ import module java.base;
 import module uplift.hash;
 
 public record LeasesPath(Leases leases, LeasePeriod leasePeriod) {
-
     public String toPath() {
         return MessageFormat.format(
                 "{0}{1,number,00000000}-{2}{3}",
@@ -22,7 +21,6 @@ public record LeasesPath(Leases leases, LeasePeriod leasePeriod) {
     }
 
     private static final String LEASE_PREFIX = "lease-";
-
     private static final String LEASE_SUFFIX = ".lease.txt";
 
     @Override

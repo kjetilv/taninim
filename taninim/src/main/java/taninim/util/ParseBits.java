@@ -4,7 +4,6 @@ import module java.base;
 
 @SuppressWarnings("unused")
 public final class ParseBits {
-
     public static Optional<String> tailString(String line, String prefix) {
         return Optional.ofNullable(line)
                 .filter(l -> l.toLowerCase(Locale.ROOT).startsWith(prefix))

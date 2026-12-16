@@ -9,9 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class DefaultFbAuthenticator implements Authenticator {
-
     private static final Logger log = LoggerFactory.getLogger(DefaultFbAuthenticator.class);
-
     private final Supplier<char[]> appSecret = FbSec.secretsProvider();
 
     @Override
@@ -68,11 +66,8 @@ public final class DefaultFbAuthenticator implements Authenticator {
     }
 
     private static final String GRAPH = "https://graph.facebook.com/v26.0";
-
     private static final String HMAC = "HmacSHA256";
-
     private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
-
     private static final HttpResponse.BodyHandler<String> STRING = HttpResponse.BodyHandlers.ofString();
 
     private static HttpResponse<String> send(URI uri) throws IOException {
