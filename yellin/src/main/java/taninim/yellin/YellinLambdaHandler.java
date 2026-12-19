@@ -4,8 +4,8 @@ import static java.util.Objects.requireNonNull;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.JsonReader;
-import com.github.kjetilv.uplift.json.JsonWriter;
+import com.github.kjetilv.uplift.json.rw.JsonReader;
+import com.github.kjetilv.uplift.json.rw.JsonWriter;
 import com.github.kjetilv.uplift.lambda.LambdaHandlerSupport;
 import com.github.kjetilv.uplift.lambda.LambdaPayload;
 import com.github.kjetilv.uplift.lambda.LambdaResult;

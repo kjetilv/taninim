@@ -7,7 +7,7 @@ import module java.base;
 import module taninim.taninim;
 
 import com.github.kjetilv.uplift.hash.Hash;
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.s3.S3Accessor;
 import com.github.kjetilv.uplift.util.OnDemand;
 import taninim.fb.Authenticator;
@@ -181,7 +181,6 @@ public final class DefaultYellin implements Yellin {
         return value == null ? Stream.empty() : value.stream();
     }
 
-    private static final Json JSON = Json.instance();
     private static final TemporalAmount REFRESH_INTERVAL = Duration.ofHours(1);
 
     private static List<Hash<K128>> trackUuids(LeasesActivation activation) {
@@ -203,7 +202,7 @@ public final class DefaultYellin implements Yellin {
     private static List<String> ids(MediaLibrary mediaLibrary) {
         return mediaLibrary.stream("ids.json")
                 .map(inputStream -> {
-                    var acls = (Map<?, ?>) JSON.read(inputStream);
+                    var acls = (Map<?, ?>) JsonIos.ioStreams().read(inputStream);
                     var acl = (List<Map<String, Object>>) acls.get("acl");
                     return acl.stream()
                             .map(map -> map.get("ser"))
