@@ -33,7 +33,7 @@ public final class DefaultFbAuthenticator implements Authenticator {
     private Optional<ExtUser> getExtUser(ExtAuthResponse authResponse, String id) throws IOException {
         var response = send(uri(authResponse, id));
         if (response.statusCode() == 200) {
-            return Optional.of(ExtUserRW.INSTANCE.stringReader().read(response.body()));
+            return Optional.of(ExtUserRW.INSTANCE.jsonStringReader().read(response.body()));
         }
         if (response.body().toLowerCase(Locale.ROOT).contains("has expired")) {
             if (log.isDebugEnabled()) {

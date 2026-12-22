@@ -31,7 +31,9 @@ sealed interface YellinRequest {
     }
 
     private static ExtAuthResponse extAuth(HttpReq httpReq, ReadableByteChannel body) {
-        return ExtAuthResponseRW.INSTANCE.channelReader(httpReq.contentLength()).read(body);
+        return ExtAuthResponseRW.INSTANCE
+                .jsonChannelReader(httpReq.contentLength())
+                .read(body);
     }
 
     private static Lease release(String userId, String token, String album) {
@@ -41,7 +43,7 @@ sealed interface YellinRequest {
 
     private static Lease acquire(HttpReq httpReq, ReadableByteChannel body) {
         var leasesData =
-                LeasesDataRW.INSTANCE.channelReader(httpReq.contentLength()).read(body);
+                LeasesDataRW.INSTANCE.jsonChannelReader(httpReq.contentLength()).read(body);
         return new Lease(new LeasesRequest(ACQUIRE, leasesData));
     }
 

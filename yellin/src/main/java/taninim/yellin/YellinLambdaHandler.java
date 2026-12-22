@@ -4,8 +4,8 @@ import static java.util.Objects.requireNonNull;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.rw.JsonReader;
-import com.github.kjetilv.uplift.json.rw.JsonWriter;
+import com.github.kjetilv.uplift.json.records.RecordReader;
+import com.github.kjetilv.uplift.json.records.RecordWriter;
 import com.github.kjetilv.uplift.lambda.LambdaHandlerSupport;
 import com.github.kjetilv.uplift.lambda.LambdaPayload;
 import com.github.kjetilv.uplift.lambda.LambdaResult;
@@ -57,10 +57,10 @@ public final class YellinLambdaHandler extends LambdaHandlerSupport {
                 .orElseGet(errorSupplier(BAD_REQUEST, "Failed to remove lease: {}", this));
     }
 
-    private static final JsonWriter<byte[], LeasesActivation, ByteArrayOutputStream> LEASES_WRITER =
-            LeasesActivationRW.INSTANCE.bytesWriter();
-    private static final JsonReader<String, ExtAuthResponse> RESPONSE_JSON_READER =
-            ExtAuthResponseRW.INSTANCE.stringReader();
+    private static final RecordWriter<byte[], LeasesActivation, ByteArrayOutputStream> LEASES_WRITER =
+            LeasesActivationRW.INSTANCE.jsonBytesWriter();
+    private static final RecordReader<String, ExtAuthResponse> RESPONSE_JSON_READER =
+            ExtAuthResponseRW.INSTANCE.jsonStringReader();
 
     private static Optional<LambdaResult> handle(String body, Function<String, LambdaResult> bodyHandler) {
         return Optional.ofNullable(body).map(bodyHandler);

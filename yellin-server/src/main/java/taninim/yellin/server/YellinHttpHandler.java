@@ -47,7 +47,7 @@ public class YellinHttpHandler implements HttpHandler {
     }
 
     private static <R extends Record> void write(HttpResponseCallback.Headers headers, JsonRW<R> instance, R r) {
-        headers.channel(out -> instance.chunkedChannelWriter(1024).write(r, out));
+        headers.channel(out -> instance.jsonChunkedChannelWriter(1024).write(r, out));
     }
 
     private static void respondWith(

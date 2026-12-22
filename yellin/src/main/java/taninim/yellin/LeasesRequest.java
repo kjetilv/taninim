@@ -6,7 +6,7 @@ import static taninim.yellin.Operation.RELEASE;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.rw.JsonReader;
+import com.github.kjetilv.uplift.json.records.RecordReader;
 
 public record LeasesRequest(Operation operation, LeasesData leasesData) {
     public static LeasesRequest acquire(String body) {
@@ -22,7 +22,7 @@ public record LeasesRequest(Operation operation, LeasesData leasesData) {
         requireNonNull(leasesData, "leasesData");
     }
 
-    private static final JsonReader<String, LeasesData> LEASES_DATA_READER = LeasesDataRW.INSTANCE.stringReader();
+    private static final RecordReader<String, LeasesData> LEASES_DATA_READER = LeasesDataRW.INSTANCE.jsonStringReader();
 
     @Override
     public String toString() {

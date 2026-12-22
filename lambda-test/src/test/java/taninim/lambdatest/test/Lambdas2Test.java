@@ -13,7 +13,7 @@ import com.github.kjetilv.uplift.flogs.LogLevel;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
-import com.github.kjetilv.uplift.json.rw.JsonWriter;
+import com.github.kjetilv.uplift.json.records.RecordWriter;
 import com.github.kjetilv.uplift.kernel.io.BinaryWritable;
 import com.github.kjetilv.uplift.lambda.LambdaClientSettings;
 import com.github.kjetilv.uplift.lambda.LambdaHandler;
@@ -135,7 +135,7 @@ class Lambdas2Test {
         assertThat(auth1.trackUUIDs()).isNullOrEmpty();
 
         var response = ok(lease(Hash.from(auth1.token()), album2).join());
-        var leasesActivation = LeasesActivationRW.INSTANCE.stringReader().read(response.body());
+        var leasesActivation = LeasesActivationRW.INSTANCE.jsonStringReader().read(response.body());
         assertThat(leasesActivation.trackUUIDs()).containsExactly(track2a.digest(), track2b.digest(), track2c.digest());
     }
 
@@ -149,7 +149,7 @@ class Lambdas2Test {
         var leaseResponse1 = ok(lease(token, album2).join());
         var leaseResponse2 = ok(lease(token, album1).join());
 
-        var leasesActivation = LeasesActivationRW.INSTANCE.stringReader().read(leaseResponse2.body());
+        var leasesActivation = LeasesActivationRW.INSTANCE.jsonStringReader().read(leaseResponse2.body());
         assertThat(leasesActivation.trackUUIDs())
                 .containsExactlyInAnyOrder(
                         track1a.digest(), track1b.digest(), track2a.digest(), track2b.digest(), track2c.digest());
@@ -632,8 +632,8 @@ class Lambdas2Test {
                             track2a.digest(),
                             track2b.digest(),
                             track2c.digest());
-    private static final JsonWriter<String, LeasesData, StringBuilder> LEASES_DATA_WRITER =
-            LeasesDataRW.INSTANCE.stringWriter();
+    private static final RecordWriter<String, LeasesData, StringBuilder> LEASES_DATA_WRITER =
+            LeasesDataRW.INSTANCE.jsonStringWriter();
     private static final int TRANSFER_SIZE = 8;
 
     static {
@@ -641,7 +641,7 @@ class Lambdas2Test {
     }
 
     private static LeasesActivation leasesActivation(String body) {
-        return LeasesActivationRW.INSTANCE.stringReader().read(body);
+        return LeasesActivationRW.INSTANCE.jsonStringReader().read(body);
     }
 
     private static HttpResponse<String> ok(HttpResponse<String> response) {
@@ -661,7 +661,7 @@ class Lambdas2Test {
         var expirationTime = BigInteger.valueOf(Instant.now().getEpochSecond())
                 .add(BigInteger.valueOf(Duration.ofHours(1).getSeconds()));
         return ExtAuthResponseRW.INSTANCE
-                .stringWriter()
+                .jsonStringWriter()
                 .write(new ExtAuthResponse(
                         userId,
                         HashKind.K128.random().digest(),
