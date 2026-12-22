@@ -13,7 +13,7 @@ import com.github.kjetilv.uplift.flogs.LogLevel;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
-import com.github.kjetilv.uplift.json.records.RecordWriter;
+import com.github.kjetilv.uplift.json.rw.RecordWriter;
 import com.github.kjetilv.uplift.kernel.io.BinaryWritable;
 import com.github.kjetilv.uplift.lambda.LambdaClientSettings;
 import com.github.kjetilv.uplift.lambda.LambdaHandler;

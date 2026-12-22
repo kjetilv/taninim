@@ -6,7 +6,7 @@ import static taninim.yellin.Operation.RELEASE;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.records.RecordReader;
+import com.github.kjetilv.uplift.json.rw.RecordReader;
 
 public record LeasesRequest(Operation operation, LeasesData leasesData) {
     public static LeasesRequest acquire(String body) {
