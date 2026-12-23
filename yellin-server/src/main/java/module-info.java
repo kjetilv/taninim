@@ -1,6 +1,7 @@
 /// @jenesis.main taninim.yellin.server.YellinServer
 /// @jenesis.bom pin-jenesis.properties
 /// @jenesis.bom pin-test.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 module taninim.yellin.server {
     requires java.management;

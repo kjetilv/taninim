@@ -1,5 +1,6 @@
 /// @jenesis.plugin uplift.json.gen
 /// @jenesis.main taninim.yellin.Main
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 module taninim.yellin {
     requires java.compiler;

@@ -1,6 +1,7 @@
 /// @jenesis.test
 /// @jenesis.release 25
 /// @jenesis.bom pin-test.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 module taninim.lambdatest {
     requires taninim.taninim;
     requires taninim.fb;

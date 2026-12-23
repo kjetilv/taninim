@@ -1,6 +1,7 @@
 /// @jenesis.main taninim.kudu.server.KuduServer
 /// @jenesis.bom pin-jenesis.properties
 /// @jenesis.bom pin-test.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 module taninim.kudu.server {
     requires java.management;

@@ -1,3 +1,4 @@
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 module taninim.taninim {
     requires java.management;
