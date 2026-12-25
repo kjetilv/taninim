@@ -5,8 +5,9 @@ import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.Hash;
-import com.github.kjetilv.uplift.kernel.io.Range;
+import com.github.kjetilv.uplift.hash.HashIo;
 import com.github.kjetilv.uplift.synchttp.rere.HttpReq;
+import com.github.kjetilv.uplift.util.Range;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import taninim.kudu.Track;
@@ -65,7 +66,7 @@ public sealed interface KuduRequest {
     }
 
     private static Hash<K128> token(HttpReq httpReq) {
-        return Hash.from(httpReq.queryParameters().par("t"));
+        return HashIo.from(httpReq.queryParameters().par("t"));
     }
 
     record Library(Hash<K128> token) implements KuduRequest {}

@@ -7,13 +7,14 @@ import static taninim.util.ParseBits.tailString;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.hash.HashIo;
 
 public record Track(Hash<K128> trackUUID, Format format) {
     public static Optional<Track> parse(String audioFile) {
         return format(audioFile).map(format -> {
             var endIndex = audioFile.length() - format.tail();
             var fileName = audioFile.substring(0, endIndex);
-            return new Track(Hash.from(fileName), format);
+            return new Track(HashIo.from(fileName), format);
         });
     }
 

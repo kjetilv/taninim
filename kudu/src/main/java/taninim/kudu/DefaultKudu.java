@@ -1,10 +1,11 @@
 package taninim.kudu;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
-import com.github.kjetilv.uplift.kernel.io.BytesIO;
 import taninim.auth.Authed;
 import taninim.music.LeasesRegistry;
 import taninim.music.aural.Chunk;
@@ -25,7 +26,7 @@ public final class DefaultKudu implements Kudu {
 
     @Override
     public Authed<byte[]> library(Hash<HashKind.K128> token) {
-        return libraryStream(token).map(Library::stream).map(BytesIO::readInputStream);
+        return libraryStream(token).map(Library::stream).map(DefaultKudu::readInputStream);
     }
 
     @Override
@@ -51,7 +52,7 @@ public final class DefaultKudu implements Kudu {
     private Function<Chunk, Authed<AudioBytes>> byteReader(TrackRange trackRange) {
         return chunk -> Authed.resolve(
                         mediaLibrary.stream(chunk, trackRange.track().file()))
-                .map(BytesIO::readInputStream)
+                .map(DefaultKudu::readInputStream)
                 .map(bytes -> new AudioBytes(trackRange, chunk, bytes));
     }
 
@@ -61,6 +62,16 @@ public final class DefaultKudu implements Kudu {
                         trackRange.range().withLength(fileSize),
                         trackRange.track().format().suffix(),
                         transferSize));
+    }
+
+    private static byte[] readInputStream(InputStream stream) {
+        requireNonNull(stream, "stream");
+        try (var baos = new ByteArrayOutputStream()) {
+            stream.transferTo(baos);
+            return baos.toByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to read" + stream, e);
+        }
     }
 
     @Override

@@ -9,6 +9,7 @@ import com.github.kjetilv.uplift.flambda.FlambdaSettings;
 import com.github.kjetilv.uplift.flogs.FlogsHandler;
 import com.github.kjetilv.uplift.flogs.LogLevel;
 import com.github.kjetilv.uplift.kernel.Env;
+import com.github.kjetilv.uplift.kernel.Envs;
 import com.github.kjetilv.uplift.lambda.Lambda;
 import com.github.kjetilv.uplift.lambda.LambdaClientSettings;
 import com.github.kjetilv.uplift.s3.S3AccessorFactory;
@@ -47,7 +48,7 @@ public final class LocalLambdaKudu {
 
     private LocalLambdaKudu() {}
 
-    private static final Env ENV = Env.actual();
+    private static final Env ENV = Envs.actual();
 
     static {
         FlogsHandler.install();

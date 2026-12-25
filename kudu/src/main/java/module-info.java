@@ -5,6 +5,7 @@ module taninim.kudu {
     requires taninim.taninim;
     requires uplift.flogs;
     requires uplift.hash;
+    requires uplift.util;
     requires uplift.kernel;
     requires uplift.lambda;
     requires uplift.s3;

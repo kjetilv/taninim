@@ -11,9 +11,10 @@ import com.github.kjetilv.uplift.flogs.BriefLogEntryFormatter;
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.LogLevel;
 import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.hash.HashIo;
 import com.github.kjetilv.uplift.kernel.io.BinaryWritable;
-import com.github.kjetilv.uplift.kernel.io.Range;
 import com.github.kjetilv.uplift.s3.S3Accessor;
+import com.github.kjetilv.uplift.util.Range;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -257,7 +258,7 @@ class LambdasTest {
         void rentAndPlayThenTimeout() {
             var firstToken = yellin.createLease(authResponse(userId))
                     .map(LeasesActivation::token)
-                    .<Hash<K128>>map(Hash::from)
+                    .<Hash<K128>>map(HashIo::from)
                     .orElseThrow();
             yellin.requestLease(
                     new LeasesRequest(ACQUIRE, new LeasesData(userId, firstToken.digest(), album2.digest())));
@@ -390,7 +391,7 @@ class LambdasTest {
                 var lease = yellin.createLease(extAuthResponse);
 
                 var activationToken = lease.map(LeasesActivation::token)
-                        .<Hash<K128>>map(Hash::from)
+                        .<Hash<K128>>map(HashIo::from)
                         .orElseThrow();
 
                 var leasesData = new LeasesData(userId, activationToken.digest(), album2.digest());

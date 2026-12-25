@@ -11,6 +11,7 @@ import com.github.kjetilv.uplift.flogs.BriefLogEntryFormatter;
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.FlogsHandler;
 import com.github.kjetilv.uplift.kernel.Env;
+import com.github.kjetilv.uplift.kernel.Envs;
 import com.github.kjetilv.uplift.lambda.Lambda;
 import com.github.kjetilv.uplift.lambda.LambdaClientSettings;
 import com.github.kjetilv.uplift.s3.S3AccessorFactory;
@@ -78,7 +79,7 @@ public final class LocalTaninim {
     private static final int K = 1_024;
     private static final Duration ONE_DAY = Duration.ofDays(1);
     private static final Duration FOUR_HOURS = Duration.ofHours(4);
-    private static final Env ENV = Env.actual();
+    private static final Env ENV = Envs.actual();
 
     static {
         FlogsHandler.install();

@@ -6,10 +6,11 @@ import static java.util.Map.entry;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.Hash;
-import com.github.kjetilv.uplift.kernel.io.Range;
+import com.github.kjetilv.uplift.hash.HashIo;
 import com.github.kjetilv.uplift.lambda.LambdaHandlerSupport;
 import com.github.kjetilv.uplift.lambda.LambdaPayload;
 import com.github.kjetilv.uplift.lambda.LambdaResult;
+import com.github.kjetilv.uplift.util.Range;
 import taninim.auth.Authed;
 import taninim.auth.Authed.Failed;
 import taninim.auth.Authed.OK;
@@ -58,7 +59,7 @@ public final class KuduLambdaHandler extends LambdaHandlerSupport {
     }
 
     private static Hash<K128> token(LambdaPayload payload) {
-        return Hash.from(payload.queryParam("t"));
+        return HashIo.from(payload.queryParam("t"));
     }
 
     private static LambdaResult toResult(Kudu.AudioBytes audioBytes) {

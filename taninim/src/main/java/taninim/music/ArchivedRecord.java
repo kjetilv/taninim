@@ -1,6 +1,6 @@
 package taninim.music;
 
-import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.hash.HashIo;
 import com.github.kjetilv.uplift.hash.HashKind;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -33,7 +33,7 @@ public record ArchivedRecord(String path, List<String> contents, int length) {
     }
 
     private static String printEntry(String spec) {
-        var uuid = Hash.<HashKind.K128>from(spec);
+        var uuid = HashIo.<HashKind.K128>from(spec);
         var epochSec = Long.parseLong(spec.substring(spec.indexOf(' ') + 1));
         return uuid + "@"
                 + Instant.ofEpochSecond(epochSec)

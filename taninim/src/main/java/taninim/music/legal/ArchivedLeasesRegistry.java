@@ -5,6 +5,7 @@ import static java.util.Objects.requireNonNull;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.hash.HashIo;
 import com.github.kjetilv.uplift.hash.HashKind;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -118,7 +119,7 @@ public final class ArchivedLeasesRegistry implements LeasesRegistry {
                 .filter(string -> !string.isBlank())
                 .map(line -> line.split(" ", 2))
                 .map(tokenLease -> new Leases.Lease(
-                        Hash.from(tokenLease[0]), Instant.ofEpochSecond(Long.parseLong(tokenLease[1]))))
+                        HashIo.from(tokenLease[0]), Instant.ofEpochSecond(Long.parseLong(tokenLease[1]))))
                 .toList();
     }
 

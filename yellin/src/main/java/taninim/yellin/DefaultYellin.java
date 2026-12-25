@@ -7,6 +7,7 @@ import module java.base;
 import module taninim.taninim;
 
 import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.hash.HashIo;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.s3.S3Accessor;
 import com.github.kjetilv.uplift.util.OnDemand;
@@ -161,8 +162,8 @@ public final class DefaultYellin implements Yellin {
 
     private LeasesPath leasesPath(LeasesActivation activation, LeasePeriod leasePeriod) {
         return leasesRegistry
-                .active(Hash.from(activation.token()))
-                .orElseGet(() -> leasesRegistry.activate(new Leases(Hash.from(activation.token())), leasePeriod));
+                .active(HashIo.from(activation.token()))
+                .orElseGet(() -> leasesRegistry.activate(new Leases(HashIo.from(activation.token())), leasePeriod));
     }
 
     private List<Hash<K128>> tracks(UserAuth userAuth, Instant time) {
@@ -184,12 +185,12 @@ public final class DefaultYellin implements Yellin {
     private static final TemporalAmount REFRESH_INTERVAL = Duration.ofHours(1);
 
     private static List<Hash<K128>> trackUuids(LeasesActivation activation) {
-        return activation.trackUUIDs().stream().<Hash<K128>>map(Hash::from).toList();
+        return activation.trackUUIDs().stream().<Hash<K128>>map(HashIo::from).toList();
     }
 
     private static UserRequest userRequest(LeasesRequest leasesRequest) {
         var data = leasesRequest.leasesData();
-        return new UserRequest(data.userId(), Hash.from(data.token()), Hash.from(data.album()));
+        return new UserRequest(data.userId(), HashIo.from(data.token()), HashIo.from(data.album()));
     }
 
     private static MediaIds mediaIds(MediaLibrary mediaLibrary) {

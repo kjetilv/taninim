@@ -11,6 +11,7 @@ import com.github.kjetilv.uplift.flogs.BriefLogEntryFormatter;
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.LogLevel;
 import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.hash.HashIo;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
 import com.github.kjetilv.uplift.json.rw.RecordWriter;
@@ -134,7 +135,7 @@ class Lambdas2Test {
         var auth1 = leasesActivation(authResponse.body());
         assertThat(auth1.trackUUIDs()).isNullOrEmpty();
 
-        var response = ok(lease(Hash.from(auth1.token()), album2).join());
+        var response = ok(lease(HashIo.from(auth1.token()), album2).join());
         var leasesActivation = LeasesActivationRW.INSTANCE.jsonStringReader().read(response.body());
         assertThat(leasesActivation.trackUUIDs()).containsExactly(track2a.digest(), track2b.digest(), track2c.digest());
     }
@@ -145,7 +146,7 @@ class Lambdas2Test {
         var auth1 = leasesActivation(authResponse.body());
         assertThat(auth1.trackUUIDs()).isNullOrEmpty();
 
-        var token = Hash.<K128>from(auth1.token());
+        var token = HashIo.<K128>from(auth1.token());
         var leaseResponse1 = ok(lease(token, album2).join());
         var leaseResponse2 = ok(lease(token, album1).join());
 
@@ -161,7 +162,7 @@ class Lambdas2Test {
         var authResponse = leasesActivation(httpResponse.body());
         assertThat(authResponse.trackUUIDs()).isNullOrEmpty();
 
-        var token = Hash.<K128>from(authResponse.token());
+        var token = HashIo.<K128>from(authResponse.token());
 
         ok(lease(token, album2).join());
         ok(lease(token, album1).join());
@@ -178,7 +179,7 @@ class Lambdas2Test {
         var auth1 = leasesActivation(authResponse.body());
         assertThat(auth1.trackUUIDs()).isNullOrEmpty();
 
-        var token = Hash.<K128>from(auth1.token());
+        var token = HashIo.<K128>from(auth1.token());
         ok(lease(token, album2).join());
         ok(lease(token, album1).join());
 
@@ -192,7 +193,7 @@ class Lambdas2Test {
         var auth1 = leasesActivation(authResponse.body());
         assertThat(auth1.trackUUIDs()).isNullOrEmpty();
 
-        var token = Hash.<K128>from(auth1.token());
+        var token = HashIo.<K128>from(auth1.token());
         ok(lease(token, album2).join());
         ok(lease(token, album1).join());
 
@@ -220,7 +221,7 @@ class Lambdas2Test {
         var auth1 = leasesActivation(authResponse.body());
         assertThat(auth1.trackUUIDs()).isNullOrEmpty();
 
-        var token = Hash.<K128>from(auth1.token());
+        var token = HashIo.<K128>from(auth1.token());
         ok(lease(token, album2).join());
         ok(lease(token, album1).join());
 
@@ -244,7 +245,7 @@ class Lambdas2Test {
         var auth1 = leasesActivation(authResponse.body());
         assertThat(auth1.trackUUIDs()).isNullOrEmpty();
 
-        var token = Hash.<K128>from(auth1.token());
+        var token = HashIo.<K128>from(auth1.token());
         ok(lease(token, album2).join());
         ok(lease(token, album1).join());
 
@@ -266,7 +267,7 @@ class Lambdas2Test {
     void shouldBeAbleToDropLeaseAgain() {
         var authResponse = authAs(userId).join();
         var auth1 = leasesActivation(authResponse.body());
-        var token = Hash.<K128>from(auth1.token());
+        var token = HashIo.<K128>from(auth1.token());
 
         var leaseResponse1 = ok(lease(token, album2).join());
         var leaseResponse2 = ok(lease(token, album1).join());
@@ -283,7 +284,7 @@ class Lambdas2Test {
         var auth1 = leasesActivation(authResponse.body());
         assertThat(auth1.trackUUIDs()).isNullOrEmpty();
 
-        var leaseResponse = ok(lease(Hash.from(auth1.token()), album2).join());
+        var leaseResponse = ok(lease(HashIo.from(auth1.token()), album2).join());
 
         var authResponse2 = authAs(userId).join();
         var auth2 = leasesActivation(authResponse2.body());
@@ -296,7 +297,7 @@ class Lambdas2Test {
         var authResponse = authAs(userId).join();
         var auth1 = leasesActivation(authResponse.body());
 
-        var leaseResponse = ok(lease(Hash.from(auth1.token()), album2).join());
+        var leaseResponse = ok(lease(HashIo.from(auth1.token()), album2).join());
 
         passTime(Duration.ofHours(6));
 
@@ -311,11 +312,11 @@ class Lambdas2Test {
         var authResponse1 = authAs(userId).join();
         var auth1 = leasesActivation(authResponse1.body());
 
-        var leaseResponse = ok(lease(Hash.from(auth1.token()), album2).join());
+        var leaseResponse = ok(lease(HashIo.from(auth1.token()), album2).join());
 
         passTime(Duration.ofDays(1));
 
-        var tooLateLeaseResponse = lease(Hash.from(auth1.token()), album2).join();
+        var tooLateLeaseResponse = lease(HashIo.from(auth1.token()), album2).join();
         assertThat(tooLateLeaseResponse.statusCode()).isEqualTo(400);
 
         var authResponse2 = authAs(userId).join();
@@ -323,7 +324,7 @@ class Lambdas2Test {
         assertThat(auth2.token()).isNotEqualTo(auth1.token());
         assertThat(auth2.trackUUIDs()).isNullOrEmpty();
 
-        var renewedLeaseResponse = ok(lease(Hash.from(auth2.token()), album1).join());
+        var renewedLeaseResponse = ok(lease(HashIo.from(auth2.token()), album1).join());
 
         var reauthResponse = leasesActivation(renewedLeaseResponse.body());
         assertThat(reauthResponse.trackUUIDs()).containsExactly(track1a.digest(), track1b.digest());

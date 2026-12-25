@@ -1,14 +1,14 @@
 package taninim.music.medias;
 
+import static com.github.kjetilv.uplift.hash.HashIo.writeHash128;
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
+import static java.util.Objects.requireNonNull;
 import static com.github.kjetilv.uplift.kernel.io.BytesIO.readInstant;
 import static com.github.kjetilv.uplift.kernel.io.BytesIO.readString;
 import static com.github.kjetilv.uplift.kernel.io.BytesIO.writeEpoch;
-import static com.github.kjetilv.uplift.kernel.io.BytesIO.writeHash128;
 import static com.github.kjetilv.uplift.kernel.io.BytesIO.writeInstant;
 import static com.github.kjetilv.uplift.kernel.io.BytesIO.writeString;
 import static com.github.kjetilv.uplift.kernel.io.BytesIO.writeWritables;
-import static java.util.Objects.requireNonNull;
 
 import module java.base;
 

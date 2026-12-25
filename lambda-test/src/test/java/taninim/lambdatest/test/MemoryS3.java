@@ -2,8 +2,8 @@ package taninim.lambdatest.test;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.kernel.io.Range;
 import com.github.kjetilv.uplift.s3.S3Accessor;
+import com.github.kjetilv.uplift.util.Range;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import taninim.music.medias.MediaIds;

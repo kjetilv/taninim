@@ -8,7 +8,7 @@ import com.github.kjetilv.uplift.flambda.Flambda;
 import com.github.kjetilv.uplift.flambda.FlambdaSettings;
 import com.github.kjetilv.uplift.flogs.FlogsHandler;
 import com.github.kjetilv.uplift.flogs.LogLevel;
-import com.github.kjetilv.uplift.kernel.Env;
+import com.github.kjetilv.uplift.kernel.Envs;
 import com.github.kjetilv.uplift.lambda.Lambda;
 import com.github.kjetilv.uplift.lambda.LambdaClientSettings;
 import com.github.kjetilv.uplift.s3.S3AccessorFactory;
@@ -41,14 +41,14 @@ public final class LocalLambdaYellin {
 
         try (var flambda = new Flambda(settings)) {
 
-            var clientSettings = new LambdaClientSettings(Env.actual(), Time.utcSupplier());
+            var clientSettings = new LambdaClientSettings(Envs.actual(), Time.utcSupplier());
 
             var taninimSettings = new TaninimSettings(Duration.ofDays(1), Duration.ofHours(1), 1024 * 1024);
 
             var authenticator = new DefaultFbAuthenticator();
 
             var yellin = new YellinLambdaHandler(DefaultYellin.create(
-                    S3AccessorFactory.defaultFactory(Env.actual()).create(),
+                    S3AccessorFactory.defaultFactory(Envs.actual()).create(),
                     clientSettings.time(),
                     taninimSettings.sessionDuration(),
                     taninimSettings.leaseDuration(),

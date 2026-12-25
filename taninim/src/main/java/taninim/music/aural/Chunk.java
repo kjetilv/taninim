@@ -2,7 +2,7 @@ package taninim.music.aural;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.kernel.io.Range;
+import com.github.kjetilv.uplift.util.Range;
 import taninim.auth.Authed;
 
 @SuppressWarnings("unused")

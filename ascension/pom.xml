@@ -49,20 +49,42 @@
     <build>
         <plugins>
             <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>properties-maven-plugin</artifactId>
+                <version>1.5.0</version>
+                <executions>
+                    <execution>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>read-project-properties</goal>
+                        </goals>
+                        <configuration>
+                            <files>
+                                <file>uplift.properties</file>
+                            </files>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>com.github.kjetilv.uplift</groupId>
                 <artifactId>uplift-maven-plugin</artifactId>
-                <configuration>
-                    <stack>taninim</stack>
-                    <stackbuilderClass>taninim.uplift.LambdaStacker</stackbuilderClass>
-
-                    <region>${uplift.region}</region>
-                    <profile>${uplift.profile}</profile>
-                    <account>${uplift.account}</account>
-                    <env>
-                        <fbSec>${taninim.fb}</fbSec>
-                        <taninimBucket>${taninim.bucket}</taninimBucket>
-                    </env>
-                </configuration>
+                <executions>
+                    <execution>
+                        <phase>deploy</phase>
+                        <configuration>
+                            <stack>taninim</stack>
+                            <stackbuilderClass>taninim.uplift.LambdaStacker</stackbuilderClass>
+                            <region>${uplift.region:eu-north-1}</region>
+                            <profile>${uplift.profile:default}</profile>
+                            <account>${uplift.account}</account>
+                            <env>
+                                <fbSec>${taninim.fb}</fbSec>
+                                <taninimBucket>${taninim.bucket}</taninimBucket>
+                            </env>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

@@ -4,7 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.FlogsHandler;
-import com.github.kjetilv.uplift.kernel.Env;
+import com.github.kjetilv.uplift.kernel.Envs;
 import com.github.kjetilv.uplift.s3.S3Accessor;
 import com.github.kjetilv.uplift.util.Virtuals;
 import org.slf4j.LoggerFactory;
@@ -20,7 +20,7 @@ public final class ListLeases {
 
         var clear = Arrays.stream(args).anyMatch("clear"::equalsIgnoreCase);
 
-        var s3Accessor = S3Accessor.fromEnvironment(Env.actual(), Virtuals.executor("listLeases"));
+        var s3Accessor = S3Accessor.fromEnvironment(Envs.actual(), Virtuals.executor("listLeases"));
         var archives = S3Archives.create(s3Accessor);
         IO.println("auth-digest.bin:");
         s3Accessor.stream("auth-digest.bin")

@@ -5,7 +5,7 @@ import module java.base;
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.FlogsHandler;
 import com.github.kjetilv.uplift.flogs.LogLevel;
-import com.github.kjetilv.uplift.kernel.Env;
+import com.github.kjetilv.uplift.kernel.Envs;
 import com.github.kjetilv.uplift.lambda.Lambda;
 import com.github.kjetilv.uplift.lambda.LambdaClientSettings;
 import com.github.kjetilv.uplift.s3.S3AccessorFactory;
@@ -17,7 +17,7 @@ import taninim.fb.DefaultFbAuthenticator;
 public final class Main {
     static void main() {
 
-        var env = Env.actual();
+        var env = Envs.actual();
 
         var clientSettings = new LambdaClientSettings(env, Time.utcSupplier());
 
