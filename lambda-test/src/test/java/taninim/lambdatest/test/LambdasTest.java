@@ -25,6 +25,7 @@ import taninim.fb.Authenticator;
 import taninim.fb.ExtAuthResponse;
 import taninim.fb.ExtUser;
 import taninim.kudu.Kudu;
+import taninim.kudu.Kudus;
 import taninim.kudu.Track;
 import taninim.kudu.TrackRange;
 import taninim.music.Archives;
@@ -35,11 +36,11 @@ import taninim.music.legal.S3Archives;
 import taninim.music.medias.AlbumTrackIds;
 import taninim.music.medias.MediaIds;
 import taninim.music.medias.MediaLibrary;
-import taninim.yellin.DefaultYellin;
 import taninim.yellin.LeasesActivation;
 import taninim.yellin.LeasesData;
 import taninim.yellin.LeasesRequest;
 import taninim.yellin.Yellin;
+import taninim.yellin.Yellins;
 
 @Timeout(3)
 @SuppressWarnings("MagicNumber")
@@ -55,15 +56,17 @@ class LambdasTest {
     private final Hash<K128> track2b = K128.random();
     private final Hash<K128> track2c = K128.random();
     private final String userId = K128.random().digest();
-    private final String idsJson = """
-        {
-          "acl": [
+    private final String idsJson =
+            // language=json
+            """
             {
-              "ser": "%s"
+              "acl": [
+                {
+                  "ser": "%s"
+                }
+              ]
             }
-          ]
-        }
-        """.formatted(userId);
+            """.formatted(userId);
     private final Map<String, S3Data> s3 = new ConcurrentHashMap<>();
     private S3Accessor s3Accessor;
     private Archives archives;
@@ -119,8 +122,8 @@ class LambdasTest {
         Authenticator authenticator =
                 authResponse -> Optional.of(new ExtUser(authResponse.userID(), authResponse.userID()));
         var leasesRegistry = ArchivedLeasesRegistry.create(archives, ticketDuration, this::now);
-        yellin = DefaultYellin.create(s3Accessor, this::now, sessionDuration, ticketDuration, authenticator);
-        kudu = Kudu.create(leasesRegistry, mediaLibrary, 16, this::now);
+        yellin = Yellins.create(s3Accessor, this::now, sessionDuration, ticketDuration, authenticator);
+        kudu = Kudus.create(leasesRegistry, mediaLibrary, 16, this::now);
     }
 
     private void put(String file, BinaryWritable id) {

@@ -16,8 +16,8 @@ import com.github.kjetilv.uplift.s3.S3AccessorFactory;
 import com.github.kjetilv.uplift.synchttp.CorsSettings;
 import org.slf4j.Logger;
 import taninim.TaninimSettings;
-import taninim.kudu.Kudu;
 import taninim.kudu.KuduLambdaHandler;
+import taninim.kudu.Kudus;
 import taninim.util.VirtualRun;
 
 public final class LocalLambdaKudu {
@@ -35,7 +35,7 @@ public final class LocalLambdaKudu {
             var clientSettings = new LambdaClientSettings(ENV, clock);
             var taninimSettings = new TaninimSettings(Duration.ofDays(1), Duration.ofHours(4), 1024 * 1024);
             var handler = new KuduLambdaHandler(
-                    Kudu.create(clientSettings, taninimSettings, S3AccessorFactory.defaultFactory(ENV)));
+                    Kudus.create(clientSettings, taninimSettings, S3AccessorFactory.defaultFactory(ENV)));
 
             VirtualRun.join("kudu", () -> {
                 try (var lamdbdaManaged = Lambda.managed("kudu", flambda.lambdaUri(), clientSettings, handler);

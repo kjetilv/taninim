@@ -18,8 +18,8 @@ import org.slf4j.Logger;
 import taninim.TaninimSettings;
 import taninim.fb.DefaultFbAuthenticator;
 import taninim.util.VirtualRun;
-import taninim.yellin.DefaultYellin;
 import taninim.yellin.YellinLambdaHandler;
+import taninim.yellin.Yellins;
 
 public final class LocalLambdaYellin {
     @SuppressWarnings("unused")
@@ -47,7 +47,7 @@ public final class LocalLambdaYellin {
 
             var authenticator = new DefaultFbAuthenticator();
 
-            var yellin = new YellinLambdaHandler(DefaultYellin.create(
+            var yellin = new YellinLambdaHandler(Yellins.create(
                     S3AccessorFactory.defaultFactory(Envs.actual()).create(),
                     clientSettings.time(),
                     taninimSettings.sessionDuration(),

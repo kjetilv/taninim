@@ -10,7 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import taninim.fb.DefaultFbAuthenticator;
 import taninim.server.AbstractServer;
-import taninim.yellin.DefaultYellin;
+import taninim.yellin.Yellins;
 
 final class YellinServer extends AbstractServer {
     private static final Logger log = LoggerFactory.getLogger(YellinServer.class);
@@ -26,7 +26,7 @@ final class YellinServer extends AbstractServer {
     @Override
     public void run() {
 
-        HttpHandler handler = new YellinHttpHandler(DefaultYellin.create(
+        HttpHandler handler = new YellinHttpHandler(Yellins.create(
                 s3Accessor(),
                 Time.UTC_CLOCK::instant,
                 Duration.ofDays(1),

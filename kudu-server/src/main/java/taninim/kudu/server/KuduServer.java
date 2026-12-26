@@ -7,6 +7,7 @@ import com.github.kjetilv.uplift.synchttp.Servers;
 import com.github.kjetilv.uplift.util.Time;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import taninim.kudu.Kudus;
 import taninim.music.legal.ArchivedLeasesRegistry;
 import taninim.music.legal.CloudMediaLibrary;
 import taninim.music.legal.S3Archives;
@@ -30,8 +31,7 @@ final class KuduServer extends AbstractServer {
 
         var mediaLibrary = CloudMediaLibrary.create(s3Accessor(), Time.utcSupplier());
 
-        var kudu = taninim.kudu.Kudu.create(
-                leasesRegistry, mediaLibrary, parameters().buffer(), Time.utcSupplier());
+        var kudu = Kudus.create(leasesRegistry, mediaLibrary, parameters().buffer(), Time.utcSupplier());
 
         Servers.await("Kudu", parameters().port(), new KuduHttpHandler(kudu))
                 .onOK(closed -> log.info("Kudu closed: {}", closed))

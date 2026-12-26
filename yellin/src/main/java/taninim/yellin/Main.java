@@ -27,7 +27,7 @@ public final class Main {
 
         var taninimSettings = new TaninimSettings(Duration.ofDays(1), Duration.ofHours(1), 1024 * 1024);
 
-        var yellin = DefaultYellin.create(
+        var yellin = Yellins.create(
                 s3AccessorFactory.create(),
                 clientSettings.time(),
                 taninimSettings.sessionDuration(),

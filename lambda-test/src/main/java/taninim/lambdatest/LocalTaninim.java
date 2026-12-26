@@ -19,12 +19,12 @@ import com.github.kjetilv.uplift.synchttp.CorsSettings;
 import org.slf4j.Logger;
 import taninim.TaninimSettings;
 import taninim.fb.DefaultFbAuthenticator;
-import taninim.kudu.Kudu;
 import taninim.kudu.KuduLambdaHandler;
+import taninim.kudu.Kudus;
 import taninim.util.Sys;
 import taninim.util.VirtualRun;
-import taninim.yellin.DefaultYellin;
 import taninim.yellin.YellinLambdaHandler;
+import taninim.yellin.Yellins;
 
 public final class LocalTaninim {
     private static final Logger logger = Flogs.initializeAndGet("LocalTaninim", INFO, new BriefLogEntryFormatter());
@@ -39,7 +39,7 @@ public final class LocalTaninim {
 
         var kuduClientSettings = new LambdaClientSettings(ENV, utcSupplier());
         var kudu = new KuduLambdaHandler(
-                Kudu.create(kuduClientSettings, taninimSettings, S3AccessorFactory.defaultFactory(ENV)));
+                Kudus.create(kuduClientSettings, taninimSettings, S3AccessorFactory.defaultFactory(ENV)));
         var kuduLambdaManaged = Lambda.managed("localTaninim-kudu", kuduFlambda.lambdaUri(), kuduClientSettings, kudu);
 
         var yellinFlambda = yellinFlambda(time);
@@ -48,7 +48,7 @@ public final class LocalTaninim {
 
         var authenticator = new DefaultFbAuthenticator();
 
-        var yellin = DefaultYellin.create(
+        var yellin = Yellins.create(
                 S3AccessorFactory.defaultFactory(ENV).create(),
                 yellinClientSettings.time(),
                 taninimSettings.sessionDuration(),

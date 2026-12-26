@@ -31,16 +31,16 @@ import taninim.fb.Authenticator;
 import taninim.fb.ExtAuthResponse;
 import taninim.fb.ExtAuthResponseRW;
 import taninim.fb.ExtUser;
-import taninim.kudu.Kudu;
 import taninim.kudu.KuduLambdaHandler;
+import taninim.kudu.Kudus;
 import taninim.music.medias.AlbumTrackIds;
 import taninim.music.medias.MediaIds;
-import taninim.yellin.DefaultYellin;
 import taninim.yellin.LeasesActivation;
 import taninim.yellin.LeasesActivationRW;
 import taninim.yellin.LeasesData;
 import taninim.yellin.LeasesDataRW;
 import taninim.yellin.YellinLambdaHandler;
+import taninim.yellin.Yellins;
 
 @SuppressWarnings({"MagicNumber", "SameParameterValue", "FieldCanBeLocal", "WeakerAccess", "unused"})
 // @Timeout(3)
@@ -80,14 +80,14 @@ class Lambdas2Test {
 
         var kuduClientSettings = new LambdaClientSettings(new EmptyEnv(), timeRetriever);
 
-        yellinHandler = new YellinLambdaHandler(DefaultYellin.create(
+        yellinHandler = new YellinLambdaHandler(Yellins.create(
                 s3Accessor,
                 yellinClientSettings.time(),
                 taninimSettings.sessionDuration(),
                 taninimSettings.leaseDuration(),
                 FB_AUTHENTICATOR));
 
-        kuduHandler = new KuduLambdaHandler(Kudu.create(kuduClientSettings, taninimSettings, () -> s3Accessor));
+        kuduHandler = new KuduLambdaHandler(Kudus.create(kuduClientSettings, taninimSettings, () -> s3Accessor));
 
         yellinHarness = new LambdaHarness("yellin", yellinHandler, yellinCors, timeRetriever);
         kuduHarness = new LambdaHarness("kudu", kuduHandler, kuduCors, timeRetriever);

@@ -11,7 +11,7 @@ import taninim.music.LeasesRegistry;
 import taninim.music.aural.Chunk;
 import taninim.music.medias.MediaLibrary;
 
-public final class DefaultKudu implements Kudu {
+final class DefaultKudu implements Kudu {
     private final LeasesRegistry leasesRegistry;
     private final MediaLibrary mediaLibrary;
     private final int transferSize;

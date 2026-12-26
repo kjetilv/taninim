@@ -8,46 +8,11 @@ import module taninim.taninim;
 
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashIo;
-import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.s3.S3Accessor;
-import com.github.kjetilv.uplift.util.OnDemand;
 import taninim.fb.Authenticator;
 import taninim.fb.ExtAuthResponse;
 import taninim.fb.ExtUser;
 
-public final class DefaultYellin implements Yellin {
-    public static Yellin create(
-            S3Accessor s3Accessor,
-            InstantSource time,
-            Duration sessionDuration,
-            Duration ticketDuration,
-            Authenticator authenticator) {
-        var s3Archives = S3Archives.create(s3Accessor);
-        var mediaLibrary = CloudMediaLibrary.create(s3Accessor, time);
-        var leasesRegistry = ArchivedLeasesRegistry.create(s3Archives, ticketDuration, time);
-
-        var onDemand = new OnDemand(time);
-
-        var users = onDemand.<List<String>>after(REFRESH_INTERVAL).get(() -> ids(mediaLibrary));
-
-        var mediaIds = onDemand.<MediaIds>after(REFRESH_INTERVAL).get(() -> mediaIds(mediaLibrary));
-
-        var retrieveAuthIds = onDemand.<UserAuths>after(REFRESH_INTERVAL).get(() -> retriveAuthIds(mediaLibrary));
-
-        Consumer<UserAuths> updateAuthIds = userAuths -> updateAuthIds(mediaLibrary, userAuths);
-
-        Consumer<UserAuths> forceUpdate = userAuths -> onDemand.force(retrieveAuthIds, userAuths);
-
-        var authorizer = DefaultAuthorizer.create(
-                retrieveAuthIds, updateAuthIds.andThen(forceUpdate), sessionDuration, ticketDuration, time);
-
-        Authenticator userAuthenticator = authResponse -> authenticator
-                .authenticate(authResponse)
-                .filter(extUser -> users.get().contains(extUser.id()));
-
-        return new DefaultYellin(userAuthenticator, authorizer, leasesRegistry, mediaIds, ticketDuration, time);
-    }
-
+final class DefaultYellin implements Yellin {
     private final Authenticator authenticator;
     private final Authorizer authorizer;
     private final LeasesRegistry leasesRegistry;
@@ -55,7 +20,7 @@ public final class DefaultYellin implements Yellin {
     private final Duration leaseTime;
     private final InstantSource time;
 
-    private DefaultYellin(
+    DefaultYellin(
             Authenticator authenticator,
             Authorizer authorizer,
             LeasesRegistry leasesRegistry,
@@ -182,8 +147,6 @@ public final class DefaultYellin implements Yellin {
         return value == null ? Stream.empty() : value.stream();
     }
 
-    private static final TemporalAmount REFRESH_INTERVAL = Duration.ofHours(1);
-
     private static List<Hash<K128>> trackUuids(LeasesActivation activation) {
         return activation.trackUUIDs().stream().<Hash<K128>>map(HashIo::from).toList();
     }
@@ -191,42 +154,6 @@ public final class DefaultYellin implements Yellin {
     private static UserRequest userRequest(LeasesRequest leasesRequest) {
         var data = leasesRequest.leasesData();
         return new UserRequest(data.userId(), HashIo.from(data.token()), HashIo.from(data.album()));
-    }
-
-    private static MediaIds mediaIds(MediaLibrary mediaLibrary) {
-        return mediaLibrary.stream("media-digest.bin")
-                .map(inputStream -> MediaIds.from(new DataInputStream(inputStream)))
-                .orElseGet(MediaIds::new);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static List<String> ids(MediaLibrary mediaLibrary) {
-        return mediaLibrary.stream("ids.json")
-                .map(inputStream -> {
-                    var acls = (Map<?, ?>) Json.Io.streams().read(inputStream);
-                    var acl = (List<Map<String, Object>>) acls.get("acl");
-                    return acl.stream()
-                            .map(map -> map.get("ser"))
-                            .map(String::valueOf)
-                            .toList();
-                })
-                .orElseGet(Collections::emptyList);
-    }
-
-    private static UserAuths retriveAuthIds(MediaLibrary mediaLibrary) {
-        return mediaLibrary.stream("auth-digest.bin")
-                .map(inputStream -> UserAuths.from(new DataInputStream(inputStream)))
-                .orElseGet(UserAuths::new);
-    }
-
-    private static void updateAuthIds(MediaLibrary mediaLibrary, UserAuths userAuths) {
-        mediaLibrary.write("auth-digest.bin", outputStream -> {
-            try (var dos = new DataOutputStream(outputStream)) {
-                userAuths.writeTo(dos);
-            } catch (IOException e) {
-                throw new IllegalStateException("Failed to write " + userAuths, e);
-            }
-        });
     }
 
     @Override

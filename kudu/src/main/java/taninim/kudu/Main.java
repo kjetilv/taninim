@@ -21,7 +21,7 @@ public final class Main {
         var taninimSettings = new TaninimSettings(Duration.ofDays(1), Duration.ofHours(4), 1_024 * 1_024);
 
         var s3 = S3AccessorFactory.defaultFactory(env);
-        var kudu = (LambdaHandler) new KuduLambdaHandler(taninim.kudu.Kudu.create(clientSettings, taninimSettings, s3));
+        var kudu = (LambdaHandler) new KuduLambdaHandler(Kudus.create(clientSettings, taninimSettings, s3));
         var uri = env.awsLambdaUri();
 
         try {
